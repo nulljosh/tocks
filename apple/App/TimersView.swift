@@ -73,7 +73,7 @@ struct TimersView: View {
     private func saved(_ r: Recent, @ViewBuilder extra: () -> some View) -> some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(Clockwork.timerText(r.dur)).font(.system(size: 28, weight: .light))
+                Text(Clockwork.timerText(r.dur)).font(.system(.title, weight: .light))
                 Text((r.label.isEmpty ? Clockwork.durationText(r.dur) : r.label) + (r.rounds.map { " · " + String(localized: "\($0) rounds") } ?? "")).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
@@ -106,7 +106,7 @@ struct TimerRow: View {
             }
             .frame(width: 48, height: 48)
             VStack(alignment: .leading) {
-                Text(Clockwork.timerText(left)).font(.system(size: 28, weight: .light)).monospacedDigit()
+                Text(Clockwork.timerText(left)).font(.system(.title, weight: .light)).monospacedDigit()
                 Text([timer.steps.map { Clockwork.stepText($0, timer.step ?? 0) }, timer.rounds.map { (timer.phase == "rest" ? String(localized: "Rest") : String(localized: "Work")) + " " + String(localized: "\(timer.round ?? 1) of \($0)") }, timer.label.isEmpty ? nil : timer.label, timer.end.map { String(localized: "Ends \($0.formatted(date: .omitted, time: .shortened))") } ?? String(localized: "Paused")]
                     .compactMap { $0 }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
                 Button { store.addMinute(timer.id) } label: { Text(verbatim: "+1 " + String(localized: "min")) }
