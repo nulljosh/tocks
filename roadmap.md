@@ -100,3 +100,8 @@ App Store screens of Alarmy, Rise, Sleep Cycle, MultiTimer, Timer+, World Clock 
 ## Ingested 2026-12-13
 - [ ] (Note "Tocks") Landing page needs a redesign.
 - [ ] (Note "Tocks") The GitHub repo is a mess: file structure and so on. Tidy the root.
+
+## Native 6.1.0: Tocks Pro
+- [ ] Built: rain, ocean and brown noise, and more routines. Submit in its turn (one submission a week)
+- [ ] Before submitting: add the Pro paragraph to the other eleven store descriptions, and deploy the privacy page
+- [ ] Ocean on the web too (native only for now)

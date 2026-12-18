@@ -5,6 +5,7 @@ enum AppTab: String, CaseIterable { case world, alarms, stopwatch, timers }
 struct RootView: View {
     @AppStorage("tab") private var tab: AppTab = .world
     @Environment(Store.self) private var store
+    @ObservedObject private var pro = ProStore.shared
     var body: some View {
         TabView(selection: $tab) {
             SwiftUI.Tab("World Clock", systemImage: "globe", value: AppTab.world) { WorldView() }
@@ -12,6 +13,7 @@ struct RootView: View {
             SwiftUI.Tab("Stopwatch", systemImage: "stopwatch.fill", value: AppTab.stopwatch) { StopwatchView() }
             SwiftUI.Tab("Timers", systemImage: "timer", value: AppTab.timers) { TimersView() }
         }
+        .proPlans($pro.showingPlans)
         .onOpenURL { url in Links.handle(url, tab: $tab, store: store) }
     }
 }

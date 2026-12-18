@@ -57,7 +57,7 @@ struct TimeText: View {
 struct WorldView: View {
     @Environment(Store.self) private var store
     @State private var adding = false
-    @State private var settings = false
+    @State private var settings = UserDefaults.standard.bool(forKey: "settings")   // `-settings YES`, for tests
     @State private var stand = false
     @State private var detail: City?
     @State private var plan = 0.0   // 15 minute steps, -48 to 48

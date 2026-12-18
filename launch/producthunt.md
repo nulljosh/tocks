@@ -8,7 +8,7 @@ Description (220): World clocks, alarms, a sleep schedule, a stopwatch and timer
 
 Topics: Productivity, Web App, Mac, iOS
 
-Pricing: Free.
+Pricing: Free, with an optional Tocks Pro in the Apple apps.
 
 Links
 Web: https://tocks.jaybulb.com/?ref=ph
