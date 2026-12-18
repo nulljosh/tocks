@@ -144,6 +144,7 @@ struct SettingsView: View {
             Form {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 Link("tocks.jaybulb.com", destination: URL(string: "https://tocks.jaybulb.com/")!)
+                if ProStore.canSell { Section { ProRow() } footer: { ProFooter() } }
                 Section {
                     Button("Export Backup") { exporting = true }
                     Button("Import Backup") { importing = true }

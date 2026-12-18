@@ -39,8 +39,11 @@ struct RoutineSection: View {
                 Button("Add Step") { draft = (draft + [Recent(dur: dur, label: String(label.trimmingCharacters(in: .whitespaces).prefix(40)))]).prefix(30).map { $0 }; label = "" }
                     .buttonStyle(.bordered).buttonBorderShape(.capsule).disabled(dur == 0)
                 Button("Save") {
-                    store.routines = (store.routines + [Routine(name: String(name.trimmingCharacters(in: .whitespaces).prefix(40)), steps: draft)]).prefix(20).map { $0 }
-                    draft = []; name = ""
+                    Task {   // the first routine is free
+                        if !store.routines.isEmpty { guard await ProStore.shared.allows() else { return } }
+                        store.routines = (store.routines + [Routine(name: String(name.trimmingCharacters(in: .whitespaces).prefix(40)), steps: draft)]).prefix(50).map { $0 }
+                        draft = []; name = ""
+                    }
                 }
                 .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(.green).disabled(draft.isEmpty)
             }

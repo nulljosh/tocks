@@ -27,6 +27,9 @@ iOS Clock on the web: world clocks, alarms, sleep, stopwatch, timers, nightstand
 - `apple/` is in `.assetsignore`: never let native source deploy. Curl one native path after a deploy and expect 404.
 - Native gates, not the web ones: Swift tests pass, generic builds pass for every platform, `asc validate`, then the first `asc review submit` (the real gate). Tag `tocks-native-vN.0.0`.
 
+## Tocks Pro (native, from 6.1.0)
+`apple/App/AppPro.swift` is the same file in every app; `TocksPro.swift` has this app's words. Gates: `SleepSounds.isFree` and saving a second routine. Get Pro is in Settings. The purchase test runs in `.github/workflows/test.yml`; keep `apple/UITests/Tocks.storekit` the same as App Store Connect. Money: `MONEY.md`.
+
 ## The loop
 The current loop handoff is in `docs/LOOP-HANDOFF.md`; read it before a tick.
 A `/loop` ships `roadmap.md` one version at a time and extends it toward v100. Each tick: build the next open version, `node --test`, headless QA at 390px light and dark, deploy, commit, push, tag.

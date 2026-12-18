@@ -1,0 +1,45 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Buys from Apple's local test store, nothing charged. iOS 26.2: from 26.3 to 26.5 the simulator ignores test stores
+  # outside Xcode (developer.apple.com/forums/thread/826971). Signed, or the store refuses.
+  pro:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --quiet xcodegen && cd apple && xcodegen generate
+      - name: Buy Tocks Pro on an iPhone
+        run: |
+          xcodebuild test -project apple/Tocks.xcodeproj -scheme Tocks-iOS -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -resultBundlePath pro.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
+          grep -E "Test Case.*(passed|failed)|Executed" build.log | tail -5
+      - name: Mac build
+        run: xcodebuild build -quiet -project apple/Tocks.xcodeproj -scheme Tocks-macOS -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO
+      - if: always()
+        run: xcrun xcresulttool export attachments --path pro.xcresult --output-path shots || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
+          if-no-files-found: ignore
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node --test

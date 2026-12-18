@@ -9,6 +9,9 @@ final class SleepSounds {
     @ObservationIgnored private var engine: AVAudioEngine?
     @ObservationIgnored private var fade: Task<Void, Never>?
 
+    /// White and pink noise are free, the rest is Tocks Pro.
+    static func isFree(_ kind: String) -> Bool { !["brown", "rain", "ocean"].contains(kind) }
+
     func play(_ kind: String, minutes: Int) {
         stop()
         #if os(iOS)
@@ -16,11 +19,21 @@ final class SleepSounds {
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
         let e = AVAudioEngine(), format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
-        var gen = Clockwork.Noise(kind: kind)
+        let ocean = kind == "ocean"   // brown noise that swells and falls back every 11 seconds, like surf
+        var gen = Clockwork.Noise(kind: ocean ? "brown" : kind), phase = 0.0
         let source = AVAudioSourceNode(format: format) { _, _, frames, list in
             for b in UnsafeMutableAudioBufferListPointer(list) {
                 let p = b.mData!.assumingMemoryBound(to: Float.self)
-                for i in 0..<Int(frames) { p[i] = Float(gen.next(.random(in: -1...1))) }
+                for i in 0..<Int(frames) {
+                    var v = gen.next(.random(in: -1...1))
+                    if ocean {
+                        phase += 1 / (44_100 * 11.0)
+                        if phase >= 1 { phase -= 1 }
+                        let swell = (1 - cos(2 * .pi * phase)) / 2
+                        v *= 0.3 + 1.1 * swell * swell
+                    }
+                    p[i] = Float(v)
+                }
             }
             return noErr
         }
@@ -53,16 +66,23 @@ struct SleepSoundsSection: View {
 
     var body: some View {
         Section("Sleep Sounds") {
-            Picker("Sound", selection: $kind) { Text("White Noise").tag("white"); Text("Pink Noise").tag("pink"); Text("Brown Noise").tag("brown"); Text("Rain").tag("rain") }
+            Picker("Sound", selection: $kind) { Text("White Noise").tag("white"); Text("Pink Noise").tag("pink"); Text("Brown Noise").tag("brown"); Text("Rain").tag("rain"); Text("Ocean").tag("ocean") }
             Picker("Stop After", selection: $minutes) { ForEach([15, 30, 45, 60, 90, 120], id: \.self) { Text(Clockwork.durationText(TimeInterval($0 * 60))).tag($0) } }
             HStack {
                 if let end = sounds.end { Text("Stops at \(end.formatted(date: .omitted, time: .shortened))").foregroundStyle(.secondary) }
                 Spacer()
-                Button(sounds.end == nil ? "Play" : "Stop") { sounds.end == nil ? sounds.play(kind, minutes: minutes) : sounds.stop() }
+                Button(sounds.end == nil ? "Play" : "Stop") { sounds.end == nil ? play() : sounds.stop() }
                     .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(sounds.end == nil ? .green : nil)
             }
         }
-        .onChange(of: kind) { if sounds.end != nil { sounds.play(kind, minutes: minutes) } }
-        .onChange(of: minutes) { if sounds.end != nil { sounds.play(kind, minutes: minutes) } }
+        .onChange(of: kind) { if sounds.end != nil { play() } }
+        .onChange(of: minutes) { if sounds.end != nil { play() } }
+    }
+
+    private func play() {
+        Task {
+            if !SleepSounds.isFree(kind) { guard await ProStore.shared.allows() else { sounds.stop(); return } }
+            sounds.play(kind, minutes: minutes)
+        }
     }
 }

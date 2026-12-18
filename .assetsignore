@@ -13,3 +13,5 @@ apple
 build
 ExportOptions*.plist
 launch
+.github
+MONEY.md
