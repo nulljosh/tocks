@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.jaybulb.Tocks</id>
+  <name>Tocks</name>
+  <summary>World clocks, alarms, a stopwatch and timers</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="com.jaybulb">
+    <name>nulljosh</name>
+  </developer>
+  <description>
+    <p>World clocks, alarms, a bedtime schedule, a stopwatch, timers and a nightstand mode, in twelve languages.</p>
+  </description>
+  <launchable type="desktop-id">com.jaybulb.Tocks.desktop</launchable>
+  <url type="homepage">https://tocks.jaybulb.com</url>
+  <content_rating type="oars-1.1"/>
+</component>

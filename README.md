@@ -41,6 +41,15 @@ python3 -m http.server 8000     # then open localhost:8000
 
 No build step and no dependencies. State lives in `localStorage` on the device.
 
+## Linux
+
+A Flatpak and a .deb, both opening the web app in its own window (GTK 4 and WebKitGTK, `linux/`). The first launch needs a connection.
+
+```
+sh linux/build-deb.sh            # build/tocks_<version>_all.deb
+flatpak-builder --user --install --install-deps-from=flathub --force-clean --state-dir=build/flatpak-state build/flatpak linux/com.jaybulb.Tocks.yml
+```
+
 ## Brand
 
 Icon, tokens and type are in `brand/BRAND.md`. The halftone art comes from `scripts/gen_art.py`. Remaining gaps against the iOS Clock are in `GAPS.md`.

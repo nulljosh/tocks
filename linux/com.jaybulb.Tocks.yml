@@ -1,0 +1,27 @@
+app-id: com.jaybulb.Tocks
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+command: tocks
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=xdg-download   # backups save here
+  - --talk-name=org.freedesktop.Notifications
+modules:
+  - name: tocks
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 linux/tocks /app/bin/tocks
+      - install -Dm644 linux/com.jaybulb.Tocks.desktop /app/share/applications/com.jaybulb.Tocks.desktop
+      - install -Dm644 linux/com.jaybulb.Tocks.metainfo.xml /app/share/metainfo/com.jaybulb.Tocks.metainfo.xml
+      - install -Dm644 icon.svg /app/share/icons/hicolor/scalable/apps/com.jaybulb.Tocks.svg
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - build
