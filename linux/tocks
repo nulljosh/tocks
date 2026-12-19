@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# The web app in its own window, for the Flatpak and the .deb. Same page as tocks.jaybulb.com/app,
+# so it updates with the site, and its service worker keeps it working offline.
+import sys
+import gi
+gi.require_version('Gtk', '4.0')
+gi.require_version('WebKit', '6.0')
+from gi.repository import Gio, GLib, Gtk, WebKit
+
+APP_ID = 'com.jaybulb.Tocks'
+URL = 'https://tocks.jaybulb.com/app'
+
+
+def permission(view, request):
+    if not isinstance(request, WebKit.NotificationPermissionRequest):
+        return False
+    request.allow()
+    return True
+
+
+def policy(view, decision, kind):
+    # Links that want a new window go to the browser.
+    if kind != WebKit.PolicyDecisionType.NEW_WINDOW_ACTION:
+        return False
+    Gio.AppInfo.launch_default_for_uri(decision.get_navigation_action().get_request().get_uri(), None)
+    decision.ignore()
+    return True
+
+
+def activate(app):
+    window = app.get_active_window()
+    if not window:
+        view = WebKit.WebView()
+        view.get_settings().set_media_playback_requires_user_gesture(False)   # alarms ring on their own
+        # WebKit forgets the notification grant between launches.
+        view.get_context().initialize_notification_permissions([WebKit.SecurityOrigin.new_for_uri(URL)], [])
+        view.connect('permission-request', permission)
+        view.connect('decide-policy', policy)
+        view.load_uri(URL)
+        window = Gtk.ApplicationWindow(application=app, title='Tocks', default_width=420, default_height=780)
+        window.set_child(view)
+    window.present()
+
+
+GLib.set_prgname(APP_ID)   # names the data folder and matches the window to the .desktop file
+app = Gtk.Application(application_id=APP_ID)
+app.connect('activate', activate)
+sys.exit(app.run(sys.argv))

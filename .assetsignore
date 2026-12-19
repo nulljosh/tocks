@@ -9,6 +9,7 @@ Tocks.icon
 roadmap.md
 test
 apple
+linux
 *.xcodeproj
 build
 ExportOptions*.plist
