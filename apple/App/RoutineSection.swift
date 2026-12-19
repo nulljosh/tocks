@@ -29,6 +29,7 @@ struct RoutineSection: View {
                 }
             }
             .onDelete { store.routines.remove(atOffsets: $0) }
+            DisclosureGroup("Routines") {   // folded, so Timers fits one screen; saved ones stay in view above
             LabeledContent("Name") { TextField("Name", text: $name, prompt: Text("Routine")).labelsHidden().multilineTextAlignment(.trailing) }
             ForEach(Array(draft.enumerated()), id: \.offset) { i, s in
                 LabeledContent("\(i + 1). " + (s.label.isEmpty ? String(localized: "Timer") : s.label), value: Clockwork.durationText(s.dur))
@@ -47,6 +48,8 @@ struct RoutineSection: View {
                 }
                 .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(.green).disabled(draft.isEmpty)
             }
-        } header: { Text("Routines") } footer: { Text("Set a time and label above, then add it as a step.") }
+            Text("Set a time and label above, then add it as a step.").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
     }
 }

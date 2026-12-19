@@ -8,7 +8,7 @@ struct CountdownSection: View {
     private static let ymd: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f }()
 
     var body: some View {
-        Section("Countdowns") {
+        Section {
             TimelineView(.everyMinute) { ctx in
                 ForEach(store.countdowns, id: \.self) { c in
                     HStack {
@@ -22,6 +22,7 @@ struct CountdownSection: View {
                 }
                 .onDelete { store.countdowns.remove(atOffsets: $0) }
             }
+            DisclosureGroup("Countdowns") {
             LabeledContent("Label") { TextField("Label", text: $label, prompt: Text("Countdown")).labelsHidden().multilineTextAlignment(.trailing) }
             DatePicker("Date", selection: $date, displayedComponents: .date)
             HStack {
@@ -32,6 +33,7 @@ struct CountdownSection: View {
                     label = ""
                 }
                 .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(.green)
+            }
             }
         }
     }
