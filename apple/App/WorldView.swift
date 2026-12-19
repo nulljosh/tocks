@@ -67,7 +67,7 @@ struct WorldView: View {
             List {
                 Section {
                     VStack(spacing: 12) {
-                        ClockFace().frame(maxWidth: 300).padding(.top, 8)
+                        ClockFace().frame(maxWidth: 200).padding(.top, 8)
                         TimelineView(.periodic(from: .now, by: 1)) { ctx in
                             VStack(spacing: 6) {
                                 Text(ctx.date.formatted(date: .omitted, time: .standard)).font(.system(size: 52, weight: .light)).monospacedDigit()

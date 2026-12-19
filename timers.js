@@ -150,3 +150,5 @@ function tickTimers() {
     row.querySelector('.bar').setAttribute('stroke-dashoffset', C * (1 - Math.max(0, left) / t.dur));
   }
 }
+// Folded until there is something saved to see.
+$('rtFold').open = routines.length > 0; $('cdFold').open = countdowns.length > 0;

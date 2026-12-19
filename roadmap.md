@@ -94,7 +94,6 @@ App Store screens of Alarmy, Rise, Sleep Cycle, MultiTimer, Timer+, World Clock 
 ## Ingested 2026-11-08
 
 ## Ingested 2026-11-13
-- [ ] App shouldn't require user to scroll. Needs a bottom nav tab bar, to match the Apple Clock app.
 
 ## Ingested 2026-12-13
 - [ ] (Note "Tocks") Landing page needs a redesign.
