@@ -29,7 +29,7 @@ targets:
       - path: ../Tocks.icon
     dependencies:
       - target: TocksWidgets-iOS
-      # TocksWatch joins in 6.1: Watch screenshots need a watchOS simulator runtime (no disk for it on 2026-10-25)
+      - target: TocksWatch
     settings:
       base:
         PRODUCT_NAME: Tocks
