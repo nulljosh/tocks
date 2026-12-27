@@ -7,37 +7,36 @@ struct AlarmsView: View {
     @State private var sleepSheet = false
     @State private var sum = Clockwork.newSum()
     @State private var answer = ""
+    @State private var now = Date.now   // not a TimelineView: in a List that keeps its row, a blank card, even with nothing in it
 
     var body: some View {
         @Bindable var store = store
         NavigationStack {
             List {
-                TimelineView(.periodic(from: .now, by: 15)) { ctx in
-                    // Wake Up Check, like Alarmy: while an alarm's second ring is coming, one tap says you are up.
-                    if let c = store.pendingChecks(at: ctx.date).first, c.rang <= ctx.date {
-                        Section {
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text("Are you up?").font(.title2)
-                                    Text("Rings again at \(c.rang.addingTimeInterval(Clockwork.checkGap).formatted(date: .omitted, time: .shortened))").font(.subheadline).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if !c.alarm.mission {
-                                    Button("I'm Up") { store.awake = .now; Task { await scheduler.sync(store) } }
-                                        .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(.green)
-                                }
+                // Wake Up Check, like Alarmy: while an alarm's second ring is coming, one tap says you are up.
+                if let c = store.pendingChecks(at: now).first, c.rang <= now {
+                    Section {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text("Are you up?").font(.title2)
+                                Text("Rings again at \(c.rang.addingTimeInterval(Clockwork.checkGap).formatted(date: .omitted, time: .shortened))").font(.subheadline).foregroundStyle(.secondary)
                             }
-                            // Solve to Stop: iPhone's own Stop cannot be held back, so the sum is what cancels the second ring.
-                            if c.alarm.mission {
-                                LabeledContent(sum.q + " =") {
-                                    TextField("Answer", text: $answer).labelsHidden().multilineTextAlignment(.trailing).monospacedDigit()
-                                        #if os(iOS)
-                                        .keyboardType(.numberPad)
-                                        #endif
-                                }
-                                .font(.title2)
-                                .onChange(of: answer) { if Int(answer) == sum.a { answer = ""; sum = Clockwork.newSum(); store.awake = .now; Task { await scheduler.sync(store) } } }
+                            Spacer()
+                            if !c.alarm.mission {
+                                Button("I'm Up") { store.awake = .now; Task { await scheduler.sync(store) } }
+                                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(.green)
                             }
+                        }
+                        // Solve to Stop: iPhone's own Stop cannot be held back, so the sum is what cancels the second ring.
+                        if c.alarm.mission {
+                            LabeledContent(sum.q + " =") {
+                                TextField("Answer", text: $answer).labelsHidden().multilineTextAlignment(.trailing).monospacedDigit()
+                                    #if os(iOS)
+                                    .keyboardType(.numberPad)
+                                    #endif
+                            }
+                            .font(.title2)
+                            .onChange(of: answer) { if Int(answer) == sum.a { answer = ""; sum = Clockwork.newSum(); store.awake = .now; Task { await scheduler.sync(store) } } }
                         }
                     }
                 }
@@ -83,6 +82,7 @@ struct AlarmsView: View {
             }
             .readableColumn()
             .navigationTitle("Alarms")
+            .task { while !Task.isCancelled { now = .now; try? await Task.sleep(for: .seconds(15)) } }
             .toolbar {
                 #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
@@ -118,7 +118,7 @@ struct DayChips: View {
                 let on = days.contains(d)
                 Button(["S", "M", "T", "W", "T", "F", "S"][d]) { if on { days.removeAll { $0 == d } } else { days.append(d) } }
                     .frame(maxWidth: .infinity, minHeight: 40).background(on ? Color.tocks : Color.secondary.opacity(0.15), in: Circle())
-                    .foregroundStyle(on ? .white : .primary).buttonStyle(.plain)
+                    .foregroundStyle(on ? Color(light: .white, dark: .black) : .primary).buttonStyle(.plain)
                     .accessibilityLabel(Clockwork.dayShort[d]).accessibilityAddTraits(on ? .isSelected : [])
             }
         }

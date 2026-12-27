@@ -25,6 +25,8 @@ iOS Clock on the web: world clocks, alarms, sleep, stopwatch, timers, nightstand
 - Native text comes from `Shared/Localizable.xcstrings`, generated from the web's `lang/*.js` plus a short native-only table by `node scripts/gen_xcstrings.mjs`. Rerun it after any lang change; a node test checks every string has all eleven languages. Pass `LocalizedStringKey` or `String(localized:)`, never a plain `String`, to anything the reader sees.
 - Backups use the web format (`app: 'clock'`, recents in milliseconds), so web and native import each other.
 - `apple/` is in `.assetsignore`: never let native source deploy. Curl one native path after a deploy and expect 404.
+- Never put a bare `TimelineView` in a `List`: when it draws nothing it still leaves a blank card. Tick a `@State` date, or wrap each row.
+- Settings picks the accent (`Accent` in `Shared/Brand.swift`, brand blue by default) and what tops World Clock (`WorldTop`: map, dial or cities only). Coastlines come from `scripts/gen_land.py`.
 - Native gates, not the web ones: Swift tests pass, generic builds pass for every platform, `asc validate`, then the first `asc review submit` (the real gate). Tag `tocks-native-vN.0.0`.
 
 ## Tocks Pro (native, from 6.1.0)

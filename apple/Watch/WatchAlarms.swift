@@ -8,22 +8,21 @@ struct WatchAlarms: View {
     @State private var time = Date.now
     @State private var sum = Clockwork.newSum()
     @State private var answer = ""
+    @State private var now = Date.now   // not a TimelineView: in a List that keeps a blank row even with nothing in it
     var body: some View {
         @Bindable var store = store
         NavigationStack {
             List {
-                TimelineView(.periodic(from: .now, by: 15)) { ctx in
-                    // Wake Up Check and Solve to Stop, as on the phone: the second ring goes away only from here.
-                    if let c = store.pendingChecks(at: ctx.date).first, c.rang <= ctx.date {
-                        Section {
-                            Text("Are you up?").font(.title3)
-                            Text("Rings again at \(c.rang.addingTimeInterval(Clockwork.checkGap).formatted(date: .omitted, time: .shortened))").font(.caption).foregroundStyle(.secondary)
-                            if c.alarm.mission {
-                                LabeledContent(sum.q + " =") { TextField("Answer", text: $answer).monospacedDigit() }
-                                    .onChange(of: answer) { if Int(answer) == sum.a { answer = ""; sum = Clockwork.newSum(); up() } }
-                            } else {
-                                Button("I'm Up") { up() }.tint(.green)
-                            }
+                // Wake Up Check and Solve to Stop, as on the phone: the second ring goes away only from here.
+                if let c = store.pendingChecks(at: now).first, c.rang <= now {
+                    Section {
+                        Text("Are you up?").font(.title3)
+                        Text("Rings again at \(c.rang.addingTimeInterval(Clockwork.checkGap).formatted(date: .omitted, time: .shortened))").font(.caption).foregroundStyle(.secondary)
+                        if c.alarm.mission {
+                            LabeledContent(sum.q + " =") { TextField("Answer", text: $answer).monospacedDigit() }
+                                .onChange(of: answer) { if Int(answer) == sum.a { answer = ""; sum = Clockwork.newSum(); up() } }
+                        } else {
+                            Button("I'm Up") { up() }.tint(.green)
                         }
                     }
                 }
@@ -43,6 +42,7 @@ struct WatchAlarms: View {
             }
             .overlay { if store.alarms.isEmpty { Text("No alarms. Tap + to add one.").multilineTextAlignment(.center).foregroundStyle(.secondary) } }
             .navigationTitle("Alarms")
+            .task { while !Task.isCancelled { now = .now; try? await Task.sleep(for: .seconds(15)) } }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { time = .now; adding = true } label: { Image(systemName: "plus") }.accessibilityLabel("Add Alarm")

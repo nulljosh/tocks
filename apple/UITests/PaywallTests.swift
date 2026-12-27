@@ -57,6 +57,34 @@ final class PaywallTests: XCTestCase {
         waitFor("Save as many routines as you like")
     }
 
+    /// An empty TimelineView in a List drew a blank card on top of Alarms (Ege's report). Every row must say something.
+    func testNoBlankRows() {
+        for tab in ["alarms", "timers", "world"] {
+            launch(["-tab", tab])
+            let cells = app.collectionViews.cells
+            XCTAssertTrue(cells.firstMatch.waitForExistence(timeout: 20))
+            sleep(1)
+            picture("rows-\(tab)")
+            for i in 0..<min(cells.count, 4) {
+                let c = cells.element(boundBy: i)
+                XCTAssertGreaterThan(c.descendants(matching: .any).matching(NSPredicate(format: "label != ''")).count, 0, "blank row \(i) on \(tab)")
+            }
+        }
+    }
+
+    /// Accent and the top of World Clock, as picked in Settings.
+    func testLooks() {
+        for (accent, top) in [("pink", "map"), ("bright", "clock"), ("green", "cities")] {
+            launch(["-demo", "-tab", "world", "-accent", accent, "-worldTop", top])
+            XCTAssertTrue(app.collectionViews.cells.firstMatch.waitForExistence(timeout: 20))
+            sleep(1)
+            picture("world-\(top)-\(accent)")
+        }
+        launch(["-demo", "-tab", "world", "-settings", "YES"])
+        waitFor("Accent Color")
+        picture("settings")
+    }
+
     private func launch(_ arguments: [String]) {
         app.terminate()
         app.launchArguments = arguments

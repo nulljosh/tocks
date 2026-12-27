@@ -23,6 +23,12 @@ enum Cities {
         return m.map { City(city: $0.key, zone: $0.value) }.sorted { $0.city < $1.city }
     }()
 
+    /// Coastlines for the world map: flat [lon, lat, ...] rings, written by scripts/gen_land.py.
+    static let land: [[Double]] = {
+        guard let url = Bundle(for: BundleToken.self).url(forResource: "land", withExtension: "json"), let d = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([[Double]].self, from: d)) ?? []
+    }()
+
     static let coords: [String: [Double]] = {
         guard let url = Bundle(for: BundleToken.self).url(forResource: "coords", withExtension: "json"),
               let d = try? Data(contentsOf: url), let m = try? JSONDecoder().decode([String: [Double]].self, from: d) else { return [:] }
