@@ -157,6 +157,15 @@ extension View {
     func face(_ style: Font.TextStyle, _ weight: Font.Weight? = nil) -> some View { modifier(FaceStyle(style: style, size: nil, weight: weight)) }
     func face(size: CGFloat, _ weight: Font.Weight = .regular) -> some View { modifier(FaceStyle(style: .body, size: size, weight: weight)) }
 
+    /// A heading stays at the top while its rows scroll by. Filled in, so the rows do not show through its words.
+    func solidHeader() -> some View {
+        #if os(iOS)
+        frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4).background(Color(.systemBackground)).padding(.vertical, -4)
+        #else
+        self
+        #endif
+    }
+
     /// The page's name, small and in the top bar with the buttons.
     func barTitle(_ key: LocalizedStringKey) -> some View { modifier(BarTitle(title: Text(key))) }
     func barTitle(verbatim s: String) -> some View { modifier(BarTitle(title: Text(verbatim: s))) }

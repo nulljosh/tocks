@@ -13,6 +13,7 @@ final class PaywallTests: XCTestCase {
     private func openPro() { launch(["-demo", "-tab", "world", "-settings", "YES"]) }
 
     private var store: SKTestSession!
+    private static var asked = false
     private let app = XCUIApplication()
 
     override func setUp() async throws {
@@ -89,8 +90,6 @@ final class PaywallTests: XCTestCase {
     func testStoppedAlarmTurnsOff() throws {
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         launch(["-tab", "alarms"])
-        let allow = home.buttons["Allow"]
-        if allow.waitForExistence(timeout: 20) { allow.tap() }
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
         let t = f.string(from: .now.addingTimeInterval(120))
         app.open(URL(string: "tocks://alarm?t=\(t)&label=Ring")!)
@@ -130,6 +129,10 @@ final class PaywallTests: XCTestCase {
         app.terminate()
         app.launchArguments = arguments
         app.launch()
+        // The first page that wants alarms asks once. Left alone, the next test starts the app over and iOS takes that as a no for good.
+        guard !Self.asked, arguments.contains(where: { ["alarms", "timers"].contains($0) }) else { return }
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 30) { allow.tap(); Self.asked = true }
     }
 
     /// One whole snapshot every few seconds: a live query times out on a slow CI simulator.

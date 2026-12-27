@@ -151,6 +151,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Page {
+                if ProStore.canSell { Section { ProRow() } footer: { ProFooter() } }
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 Link("tocks.jaybulb.com", destination: URL(string: "https://tocks.jaybulb.com/")!)
                 Section {
@@ -188,12 +189,11 @@ struct SettingsView: View {
                     ForEach(Feature.allCases, id: \.self) { f in
                         Toggle(f.name, isOn: Binding { !hidden[f] } set: { hide(f, !$0) }).tint(.green)
                     }
-                } header: { Text("Show") } footer: { Text("Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.") }
-                if ProStore.canSell { Section { ProRow() } footer: { ProFooter() } }
+                } header: { Text("Show").solidHeader() } footer: { Text("Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.") }
                 Section {
                     Button("Export Backup") { exporting = true }
                     Button("Import Backup") { importing = true }
-                } header: { Text("Backup") } footer: { Text("One file with your alarms, cities and timers. Works with Tocks on the web too.") }
+                } header: { Text("Backup").solidHeader() } footer: { Text("One file with your alarms, cities and timers. Works with Tocks on the web too.") }
                 if let note { Text(note).foregroundStyle(.secondary) }
                 Section { Text("Everything stays on this device. No account, no tracking.").foregroundStyle(.secondary) }
             }
