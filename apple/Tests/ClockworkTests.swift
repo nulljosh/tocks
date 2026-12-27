@@ -192,4 +192,41 @@ final class ClockworkTests: XCTestCase {
             XCTAssertEqual(n.count, 2); XCTAssert(n.allSatisfy { (12...89).contains($0) }); XCTAssertEqual(n.reduce(0, +), p.a)
         }
     }
+
+    /// Ege's report: a one-time alarm stayed on after it was dismissed.
+    func testOneTimeAlarmTurnsOffAfterRinging() {
+        let store = Store(defaults: UserDefaults(suiteName: "tocks-test-\(UUID())")!)
+        var check = AlarmItem(time: "07:00"); check.check = true
+        store.alarms = [AlarmItem(time: "07:00"), AlarmItem(time: "07:00", days: [0, 1, 2, 3, 4, 5, 6]), check]
+        let due = store.alarms[0].due!
+        XCTAssertGreaterThan(due, .now)
+        store.retire(at: due.addingTimeInterval(-60))
+        XCTAssertEqual(store.alarms.map(\.on), [true, true, true], "not rung yet")
+        store.retire(at: due.addingTimeInterval(30), busy: [store.alarms[0].id])
+        XCTAssertTrue(store.alarms[0].on, "still ringing or snoozing")
+        store.retire(at: due.addingTimeInterval(30))
+        XCTAssertEqual(store.alarms.map(\.on), [false, true, true], "one-time off, daily on, Wake Up Check waits")
+        XCTAssertGreaterThan(store.alarms[1].due!, due)
+        store.retire(at: due.addingTimeInterval(Clockwork.checkGap))
+        XCTAssertFalse(store.alarms[2].on)
+        store.alarms[0].on = true
+        XCTAssertGreaterThan(store.alarms[0].due!, .now, "switched back on, it waits for the next ring")
+        store.alarms[0].time = "08:15"
+        XCTAssertEqual(Calendar.current.component(.minute, from: store.alarms[0].due!), 15)
+    }
+
+    func testAccentHex() {
+        XCTAssertEqual(Accent(rawValue: "#ff8800"), .custom(0xff8800))
+        XCTAssertEqual(Accent(rawValue: "FF8800")?.rawValue, "#FF8800")
+        XCTAssertEqual(Accent(rawValue: "pink")?.rawValue, "pink")
+        for bad in ["", "#ff88", "+ff880", "#gg0000", "orange"] { XCTAssertNil(Accent(rawValue: bad), bad) }
+    }
+
+    func testHiddenRoundTrips() {
+        var h = Hidden()
+        h[.sleep] = true; h[.nightstand] = true
+        XCTAssertTrue(Hidden(rawValue: h.rawValue)[.sleep])
+        h[.sleep] = false
+        XCTAssertEqual(h.rawValue, "nightstand")
+    }
 }

@@ -26,6 +26,8 @@ jobs:
         run: |
           xcodebuild test -project apple/Tocks.xcodeproj -scheme Tocks-iOS -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -resultBundlePath pro.xcresult -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
           grep -E "Test Case.*(passed|failed)|Executed" build.log | tail -5
+      - name: Unit tests
+        run: xcodebuild test -quiet -project apple/Tocks.xcodeproj -scheme TocksTests -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
       - name: Mac build
         run: xcodebuild build -quiet -project apple/Tocks.xcodeproj -scheme Tocks-macOS -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO
       - if: always()

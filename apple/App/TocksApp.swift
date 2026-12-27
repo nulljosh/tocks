@@ -15,7 +15,7 @@ struct TocksApp: App {
                 .environment(store)
                 .environment(alarms)
                 .tint(accent.color)
-                .task { if !Store.demo { await alarms.sync(store) } }
+                .task { if !Store.demo { await alarms.sync(store); await alarms.watch(store) } }
         }
         #if os(macOS)
         .defaultSize(width: 440, height: 820)

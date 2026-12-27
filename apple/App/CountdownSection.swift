@@ -15,7 +15,7 @@ struct CountdownSection: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(c.label.isEmpty ? String(localized: "Countdown") : c.label)
-                            if let d = Self.ymd.date(from: c.date) { Text(d, style: .date).font(.subheadline).foregroundStyle(.secondary) }
+                            if let d = Self.ymd.date(from: c.date) { Text(d, style: .date).face(.subheadline).foregroundStyle(.secondary) }
                         }
                         Spacer()
                         Text(Clockwork.dateSpan(c.date, now: ctx.date).map(Clockwork.spanText) ?? "")

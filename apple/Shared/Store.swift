@@ -10,7 +10,7 @@ final class Store {
     @ObservationIgnored private let defaults: UserDefaults
 
     var zones: [City] { didSet { save("zones", zones) } }
-    var alarms: [AlarmItem] { didSet { save("alarms", alarms) } }
+    var alarms: [AlarmItem] { didSet { arm(was: oldValue); save("alarms", alarms) } }
     var sleep: SleepPlan { didSet { save("sleep", sleep) } }
     var timers: [TimerItem] { didSet { save("timers", timers) } }
     var recents: [Recent] { didSet { save("recents", recents) } }
@@ -65,9 +65,36 @@ final class Store {
 
     /// Soonest of the alarms, the wake up time and nothing else, with its label.
     func nextAlarm(after now: Date = .now) -> (at: Date, label: String)? {
-        var list = alarms.filter(\.on).compactMap { a in Clockwork.nextFire(a, after: now).map { ($0, a.label.isEmpty ? "Alarm" : a.label) } }
+        // A one-time alarm that already rang has no next ring, even before the app opens and turns it off.
+        var list = alarms.filter { $0.on && !($0.days.isEmpty && ($0.due ?? .distantFuture) <= now) }.compactMap { a in Clockwork.nextFire(a, after: now).map { ($0, a.label.isEmpty ? "Alarm" : a.label) } }
         if sleep.on, let w = Clockwork.fireTime(sleep.wake, days: sleep.days, after: now) { list.append((w, "Wake Up")) }
         return list.min { $0.0 < $1.0 }.map { (at: $0.0, label: $0.1) }
+    }
+
+    /// An alarm that is new, switched on or changed waits for its next ring.
+    private func arm(was old: [AlarmItem]) {
+        let was = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var list = alarms
+        for i in list.indices {
+            let a = list[i], b = was[a.id]
+            if !a.on { list[i].due = nil }
+            else if a.due == nil || b.map({ !$0.on || $0.time != a.time || $0.days != a.days || $0.skip != a.skip }) == true { list[i].due = Clockwork.nextFire(a, after: .now) }
+        }
+        if list != alarms { alarms = list }
+    }
+
+    /// One-time alarms that have rung turn themselves off, like Clock; repeating ones wait for their next ring.
+    /// `busy` are the ones still ringing or snoozing. Wake Up Check keeps its alarm on until I'm Up or the second ring.
+    func retire(at now: Date = .now, busy: Set<UUID> = []) {
+        var list = alarms
+        for i in list.indices where list[i].on {
+            let a = list[i]
+            guard let due = a.due else { list[i].due = Clockwork.nextFire(a, after: now); continue }   // saved before 6.1
+            guard due.addingTimeInterval(2) <= now, !busy.contains(a.id) else { continue }
+            if !a.days.isEmpty { list[i].due = Clockwork.nextFire(a, after: now) }
+            else if !(a.check || a.mission) || (awake ?? .distantPast) >= due || now >= due.addingTimeInterval(Clockwork.checkGap) { list[i].on = false; list[i].due = nil }
+        }
+        if list != alarms { alarms = list }
     }
 
     /// rest and rounds make an interval timer: dur is each work round, rest the pause between rounds.

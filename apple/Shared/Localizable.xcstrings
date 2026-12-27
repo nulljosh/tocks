@@ -4971,6 +4971,76 @@
         }
       }
     },
+    "Font": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخط"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrift"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de letra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Police"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ॉन्ट"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Font"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォント"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서체"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettertype"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonte"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字体"
+          }
+        }
+      }
+    },
     "Fri": {
       "localizations": {
         "ar": {
@@ -5387,6 +5457,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "小时"
+          }
+        }
+      }
+    },
+    "Hex": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
           }
         }
       }
@@ -10086,7 +10226,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عرض"
+            "value": "إظهار"
           }
         },
         "de": {
@@ -10110,7 +10250,7 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "दिखाएं"
+            "value": "दिखाएँ"
           }
         },
         "it": {
@@ -10128,7 +10268,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보기"
+            "value": "표시"
           }
         },
         "nl": {
@@ -12807,6 +12947,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "周二"
+          }
+        }
+      }
+    },
+    "Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف ما لا تستخدمه وسيختفي من التطبيق. إيقاف النوم يوقف منبهه أيضًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte aus, was du nicht brauchst, und es verschwindet aus der App. Mit Schlaf wird auch dessen Wecker ausgeschaltet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva lo que no uses y desaparecerá de la app. Al desactivar Sueño también se desactiva su alarma."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez ce que vous n’utilisez pas et cela disparaît de l’app. Désactiver Sommeil désactive aussi son alarme."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो इस्तेमाल नहीं करते उसे बंद करें और वह ऐप से हट जाएगा। नींद बंद करने पर उसका अलार्म भी बंद हो जाता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva ciò che non usi e sparirà dall’app. Disattivando Sonno si disattiva anche la sua sveglia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使わない機能をオフにすると、アプリから消えます。睡眠をオフにすると、そのアラームもオフになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용하지 않는 기능을 끄면 앱에서 사라집니다. 수면을 끄면 수면 알람도 꺼집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet uit wat je niet gebruikt en het verdwijnt uit de app. Als je Slaap uitzet, gaat ook de wekker daarvan uit."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desative o que você não usa e isso some do app. Desativar Sono também desativa o alarme dele."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭不用的功能，它就会从 App 中消失。关闭睡眠也会关闭它的闹钟。"
           }
         }
       }

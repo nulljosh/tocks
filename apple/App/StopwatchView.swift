@@ -15,7 +15,7 @@ struct StopwatchView: View {
                             StopwatchDial(total: t, lap: sw.laps.isEmpty ? nil : t - sw.laps.last!).frame(maxWidth: 320).padding(.vertical, 16)
                         } else {
                             Text(Clockwork.stopwatchText(t))
-                                .font(.system(size: 76, weight: .thin)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
+                                .face(size: 76, .thin).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
                                 .padding(.vertical, 40)
                         }
                     }
@@ -44,7 +44,7 @@ struct StopwatchView: View {
                 .listStyle(.plain)
             }
             .readableColumn()
-            .navigationTitle("Stopwatch")
+            .barTitle("Stopwatch")
             .toolbar {
                 if !sw.laps.isEmpty {
                     ToolbarItem(placement: .primaryAction) { Button { copy(Clockwork.lapsTable(sw.laps)) } label: { Label("Copy Laps", systemImage: "doc.on.doc") } }
@@ -75,7 +75,7 @@ struct StopwatchView: View {
     }
     private func round(_ title: LocalizedStringKey, _ c: Color, disabled: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.title3).frame(width: 84, height: 84)
+            Text(title).face(.title3).frame(width: 84, height: 84)
                 .background(c.opacity(0.2), in: Circle()).foregroundStyle(c == .secondary ? .primary : c)
         }
         .buttonStyle(.plain).disabled(disabled).opacity(disabled ? 0.4 : 1)

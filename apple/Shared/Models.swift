@@ -22,6 +22,7 @@ struct AlarmItem: Codable, Hashable, Identifiable {
     var skip: String?           // yyyy-MM-dd of one skipped ring
     var check = false           // Wake Up Check: rings again 3 minutes later unless you say you are up
     var mission = false         // Solve to Stop: the second ring goes away only for a solved sum
+    var due: Date?              // the ring it is waiting for; Store keeps it, so a one-time alarm can turn itself off after
 
     init(time: String, days: [Int] = [], label: String = "", on: Bool = true) {
         self.time = time; self.days = days; self.label = label; self.on = on
@@ -39,6 +40,7 @@ struct AlarmItem: Codable, Hashable, Identifiable {
         skip = try? c.decodeIfPresent(String.self, forKey: .skip)
         check = try c.decodeIfPresent(Bool.self, forKey: .check) ?? false
         mission = try c.decodeIfPresent(Bool.self, forKey: .mission) ?? false
+        due = try c.decodeIfPresent(Date.self, forKey: .due)
     }
 }
 
