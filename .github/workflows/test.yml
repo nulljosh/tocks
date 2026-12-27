@@ -15,8 +15,8 @@ jobs:
   # outside Xcode (developer.apple.com/forums/thread/826971). Signed, or the store refuses.
   pro:
     if: github.event_name == 'pull_request'
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: macos-26-intel   # on 2026-12-27 no Apple chip Mac came for an hour
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - run: brew install --quiet xcodegen && cd apple && xcodegen generate
