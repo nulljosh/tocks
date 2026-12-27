@@ -9,8 +9,9 @@ struct CountdownSection: View {
 
     var body: some View {
         Section {
-            TimelineView(.everyMinute) { ctx in
-                ForEach(store.countdowns, id: \.self) { c in
+            // One live row each: a TimelineView around the ForEach leaves a blank row when there are none.
+            ForEach(store.countdowns, id: \.self) { c in
+                TimelineView(.everyMinute) { ctx in
                     HStack {
                         VStack(alignment: .leading) {
                             Text(c.label.isEmpty ? String(localized: "Countdown") : c.label)
@@ -20,8 +21,8 @@ struct CountdownSection: View {
                         Text(Clockwork.dateSpan(c.date, now: ctx.date).map(Clockwork.spanText) ?? "")
                     }
                 }
-                .onDelete { store.countdowns.remove(atOffsets: $0) }
             }
+            .onDelete { store.countdowns.remove(atOffsets: $0) }
             DisclosureGroup("Countdowns") {
             LabeledContent("Label") { TextField("Label", text: $label, prompt: Text("Countdown")).labelsHidden().multilineTextAlignment(.trailing) }
             DatePicker("Date", selection: $date, displayedComponents: .date)

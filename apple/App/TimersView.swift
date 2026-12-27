@@ -138,12 +138,18 @@ struct SettingsView: View {
     @State private var exporting = false
     @State private var importing = false
     @State private var note: String?
+    @AppStorage("accent", store: Accent.defaults) private var accent: Accent = .blue
+    @AppStorage("worldTop") private var top: WorldTop = .map
 
     var body: some View {
         NavigationStack {
             Form {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 Link("tocks.jaybulb.com", destination: URL(string: "https://tocks.jaybulb.com/")!)
+                Section {
+                    Picker("Accent Color", selection: $accent) { ForEach(Accent.allCases, id: \.self) { Text($0.name).tag($0) } }
+                    Picker("Top of World Clock", selection: $top) { ForEach(WorldTop.allCases, id: \.self) { Text($0.name).tag($0) } }
+                }
                 if ProStore.canSell { Section { ProRow() } footer: { ProFooter() } }
                 Section {
                     Button("Export Backup") { exporting = true }

@@ -8,6 +8,17 @@ for (const l of langs) vm.runInNewContext(readFileSync(`${root}lang/${l}.js`, 'u
 const T = ctx.self.LANG_TEXT;
 // Strings only the native app shows: [fr, es, de, ja, zh, pt, ko, it, nl, ar, hi].
 const NATIVE = {
+  'Accent Color': ['Couleur d’accentuation', 'Color de acento', 'Akzentfarbe', 'アクセントカラー', '强调色', 'Cor de destaque', '강조 색상', 'Colore di risalto', 'Accentkleur', 'لون التمييز', 'एक्सेंट रंग'],
+  'Blue': ['Bleu', 'Azul', 'Blau', 'ブルー', '蓝色', 'Azul', '파란색', 'Blu', 'Blauw', 'أزرق', 'नीला'],
+  'Bright Blue': ['Bleu vif', 'Azul vivo', 'Hellblau', '明るいブルー', '亮蓝色', 'Azul vivo', '밝은 파란색', 'Blu acceso', 'Helderblauw', 'أزرق ساطع', 'चमकीला नीला'],
+  'Teal': ['Bleu sarcelle', 'Verde azulado', 'Blaugrün', 'ティール', '蓝绿色', 'Azul-petróleo', '청록색', 'Verde acqua', 'Blauwgroen', 'أزرق مخضر', 'टील'],
+  'Green': ['Vert', 'Verde', 'Grün', 'グリーン', '绿色', 'Verde', '초록색', 'Verde', 'Groen', 'أخضر', 'हरा'],
+  'Pink': ['Rose', 'Rosa', 'Rosa', 'ピンク', '粉色', 'Rosa', '분홍색', 'Rosa', 'Roze', 'وردي', 'गुलाबी'],
+  'Graphite': ['Graphite', 'Grafito', 'Graphit', 'グラファイト', '石墨色', 'Grafite', '그래파이트', 'Grafite', 'Grafiet', 'غرافيت', 'ग्रेफ़ाइट'],
+  'Top of World Clock': ['Haut de l’horloge mondiale', 'Parte superior del reloj mundial', 'Oben in der Weltuhr', '世界時計の上部', '世界时钟顶部', 'Topo do relógio mundial', '세계 시계 상단', 'In alto in Ore locali', 'Bovenaan wereldklok', 'أعلى الساعة العالمية', 'विश्व घड़ी के ऊपर'],
+  'World Map': ['Carte du monde', 'Mapamundi', 'Weltkarte', '世界地図', '世界地图', 'Mapa-múndi', '세계 지도', 'Mappa del mondo', 'Wereldkaart', 'خريطة العالم', 'विश्व मानचित्र'],
+  'Clock': ['Horloge', 'Reloj', 'Uhr', '時計', '时钟', 'Relógio', '시계', 'Orologio', 'Klok', 'ساعة', 'घड़ी'],
+  'Cities Only': ['Villes seules', 'Solo ciudades', 'Nur Städte', '都市のみ', '仅城市', 'Só cidades', '도시만', 'Solo città', 'Alleen steden', 'المدن فقط', 'केवल शहर'],
   'Add City': ['Ajouter une ville', 'Añadir ciudad', 'Stadt hinzufügen', '都市を追加', '添加城市', 'Adicionar cidade', '도시 추가', 'Aggiungi città', 'Voeg stad toe', 'إضافة مدينة', 'शहर जोड़ें'],
   'Alarms are turned off for Tocks in Settings, so they cannot ring.': ['Les alarmes de Tocks sont désactivées dans Réglages, elles ne peuvent donc pas sonner.', 'Las alarmas de Tocks están desactivadas en Ajustes, así que no pueden sonar.', 'Wecker für Tocks sind in den Einstellungen aus und können nicht klingeln.', '設定でTocksのアラームがオフになっているため、鳴りません。', 'Tocks 的闹钟已在设置中关闭，因此无法响铃。', 'Os alarmes do Tocks estão desativados em Ajustes, então não podem tocar.', '설정에서 Tocks 알람이 꺼져 있어 울릴 수 없습니다.', 'Le sveglie di Tocks sono disattivate in Impostazioni, quindi non possono suonare.', 'Wekkers voor Tocks staan uit in Instellingen, dus ze kunnen niet afgaan.', 'منبهات Tocks متوقفة في الإعدادات، لذا لا يمكنها أن ترن.', 'सेटिंग्स में Tocks के अलार्म बंद हैं, इसलिए वे बज नहीं सकते।'],
   'Add 1 minute': ['Ajouter 1 minute', 'Añadir 1 minuto', '1 Minute hinzufügen', '1分追加', '加 1 分钟', 'Adicionar 1 minuto', '1분 추가', 'Aggiungi 1 minuto', 'Voeg 1 minuut toe', 'إضافة دقيقة', '1 मिनट जोड़ें'],

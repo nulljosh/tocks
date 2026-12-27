@@ -54,7 +54,21 @@ struct TimeText: View {
     }
 }
 
+/// What sits above your cities, picked in Settings.
+enum WorldTop: String, CaseIterable {
+    case map, clock, cities
+    var name: LocalizedStringKey {
+        switch self {
+        case .map: "World Map"
+        case .clock: "Clock"
+        case .cities: "Cities Only"
+        }
+    }
+}
+
 struct WorldView: View {
+    @AppStorage("worldTop") private var top: WorldTop = .map
+    @AppStorage("accent", store: Accent.defaults) private var accent: Accent = .blue   // redraws the map when it changes
     @Environment(Store.self) private var store
     @State private var adding = false
     @State private var settings = UserDefaults.standard.bool(forKey: "settings")   // `-settings YES`, for tests
@@ -65,12 +79,13 @@ struct WorldView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
+                if top != .cities { Section {
                     VStack(spacing: 12) {
-                        ClockFace().frame(maxWidth: 200).padding(.top, 8)
+                        if top == .clock { ClockFace().frame(maxWidth: 200).padding(.top, 8) }
+                        else { TimelineView(.everyMinute) { ctx in WorldMap(zones: store.zones, at: ctx.date.addingTimeInterval(plan * 900), pin: accent.color) } }
                         TimelineView(.periodic(from: .now, by: 1)) { ctx in
                             VStack(spacing: 6) {
-                                Text(ctx.date.formatted(date: .omitted, time: .standard)).font(.system(size: 52, weight: .light)).monospacedDigit()
+                                Text(ctx.date.formatted(date: .omitted, time: .standard)).font(.system(size: top == .map ? 34 : 52, weight: .light)).monospacedDigit()
                                 Text(ctx.date.formatted(.dateTime.weekday(.wide).month(.wide).day())).foregroundStyle(.secondary)
                                 if let n = store.nextAlarm(after: ctx.date) {
                                     Text("Next alarm \(n.at.formatted(.dateTime.weekday(.abbreviated).hour().minute()))").foregroundStyle(.secondary)
@@ -78,13 +93,9 @@ struct WorldView: View {
                             }
                         }
                     }
-                    .frame(maxWidth: .infinity).listRowBackground(Color.clear)
-                }
+                    .frame(maxWidth: .infinity).listRowBackground(Color.clear).listRowInsets(.horizontal, 0)
+                } }
                 #if os(macOS)
-                Section {
-                    TimelineView(.everyMinute) { ctx in WorldMap(zones: store.zones, at: ctx.date.addingTimeInterval(plan * 900)) }
-                        .listRowBackground(Color.clear)
-                }
                 Section {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 16) {
                         ForEach(store.zones) { c in CityCard(city: c, shift: plan * 900) { detail = c } }
@@ -161,37 +172,55 @@ struct CityRow: View {
     }
 }
 
-#if os(macOS)
-/// The map from macOS Clock: every city we know as a dot, night shaded along the real line, your cities pinned with their time.
+/// A one-colour world map: land in grey, night shaded along the real line, your cities pinned with their time.
 struct WorldMap: View {
     let zones: [City]
     let at: Date
+    let pin: Color
+    private static let north = 84.0, south = -58.0   // nobody has a clock past these
+    /// Coastlines from scripts/gen_land.py, in degrees right of the date line and down from `north`.
+    private static let land: Path = {
+        var p = Path()
+        for r in Cities.land {
+            p.addLines(stride(from: 0, to: r.count - 1, by: 2).map { CGPoint(x: r[$0] + 180, y: north - r[$0 + 1]) })
+            p.closeSubpath()
+        }
+        return p
+    }()
     var body: some View {
         Canvas { g, size in
             let k = size.width / 360
-            func pt(_ lat: Double, _ lon: Double) -> CGPoint { CGPoint(x: (lon + 180) * k, y: (90 - lat) * k) }
+            func pt(_ lat: Double, _ lon: Double) -> CGPoint { CGPoint(x: (lon + 180) * k, y: (Self.north - lat) * k) }
             let card = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 16)
             g.clip(to: card); g.fill(card, with: .color(.secondary.opacity(0.08)))
-            for p in Cities.coords.values where p.count == 2 {
-                let c = pt(p[0], p[1]); g.fill(Path(ellipseIn: CGRect(x: c.x - 1, y: c.y - 1, width: 2, height: 2)), with: .color(.secondary.opacity(0.5)))
-            }
+            g.fill(Self.land.applying(.init(scaleX: k, y: k)), with: .color(.secondary.opacity(0.35)))
             let s = Clockwork.subsolar(at), edge = s.lat > 0 ? size.height : 0
             var night = Path(); night.move(to: CGPoint(x: 0, y: edge))
             for x in stride(from: 0.0, through: 360, by: 3) { night.addLine(to: pt(Clockwork.terminatorLat(s, lon: x - 180), x - 180)) }
             night.addLine(to: CGPoint(x: size.width, y: edge)); night.closeSubpath()
             g.fill(night, with: .color(.black.opacity(0.25)))
-            for z in zones {
-                guard let p = Cities.coords[z.city], p.count == 2 else { continue }
-                let c = pt(p[0], p[1]), end = p[1] + 180 > 300
-                g.fill(Path(ellipseIn: CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)), with: .color(.tocks))
+            let pins = zones.compactMap { z in Cities.coords[z.city].flatMap { $0.count == 2 ? (z, pt($0[0], $0[1])) : nil } }
+            var taken = pins.map { CGRect(x: $0.1.x - 3, y: $0.1.y - 3, width: 6, height: 6) }
+            for r in taken { g.fill(Path(ellipseIn: r), with: .color(pin)) }
+            // Beside the pin, else under or over it, wherever it covers nothing. No room: the pin stands alone, the list has the time.
+            for (z, c) in pins {
                 let t = at.formatted(Date.FormatStyle(timeZone: TimeZone(identifier: z.zone) ?? .current).hour().minute())
-                g.draw(Text("\(z.name) \(t)").font(.caption), at: CGPoint(x: c.x + (end ? -8 : 8), y: c.y), anchor: end ? .trailing : .leading)
+                let label = g.resolve(Text(verbatim: "\(z.name) \(t)").font(.caption2.weight(.medium)).foregroundStyle(.primary))
+                let s = label.measure(in: size)
+                let spots = [CGPoint(x: c.x + 6, y: c.y - s.height / 2), CGPoint(x: c.x - 6 - s.width, y: c.y - s.height / 2),
+                             CGPoint(x: c.x - s.width / 2, y: c.y + 5), CGPoint(x: c.x - s.width / 2, y: c.y - 5 - s.height)]
+                guard let box = spots.map({ CGRect(origin: $0, size: s) }).first(where: { b in
+                    CGRect(origin: .zero, size: size).insetBy(dx: 4, dy: 2).contains(b) && !taken.contains { $0.intersects(b) }
+                }) else { continue }
+                taken.append(box); g.draw(label, in: box)
             }
         }
-        .aspectRatio(2, contentMode: .fit)
-        .accessibilityLabel("World map with day and night")
+        .aspectRatio(360 / (Self.north - Self.south), contentMode: .fit)
+        .accessibilityElement().accessibilityLabel("World map with day and night")
     }
 }
+
+#if os(macOS)
 
 /// One city in the Mac grid: a small face, the name, the offset. Right click to remove.
 struct CityCard: View {

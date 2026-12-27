@@ -4,6 +4,7 @@ import SwiftUI
 struct TocksApp: App {
     @State private var store = Store()
     @State private var alarms = AlarmScheduler()
+    @AppStorage("accent", store: Accent.defaults) private var accent: Accent = .blue
     #if os(macOS)
     @NSApplicationDelegateAdaptor private var delegate: SnapshotDelegate
     #endif
@@ -13,7 +14,7 @@ struct TocksApp: App {
             RootView()
                 .environment(store)
                 .environment(alarms)
-                .tint(.tocks)
+                .tint(accent.color)
                 .task { if !Store.demo { await alarms.sync(store) } }
         }
         #if os(macOS)
