@@ -26,7 +26,7 @@ iOS Clock on the web: world clocks, alarms, sleep, stopwatch, timers, nightstand
 - Backups use the web format (`app: 'clock'`, recents in milliseconds), so web and native import each other.
 - `apple/` is in `.assetsignore`: never let native source deploy. Curl one native path after a deploy and expect 404.
 - Never put a bare `TimelineView` in a `List`: when it draws nothing it still leaves a blank card. Tick a `@State` date, or wrap each row.
-- iPhone pages are flat (Ege's second mail, 2026-12-27): `readableColumn()` makes a list plain white and edge to edge, `barTitle` puts a small title in the top bar, sheets use `Page` instead of `Form`. No large titles, no rounded cards. A row for an alarm that is off is grey.
+- iPhone pages are flat (a user asked, 2026-12-27): `readableColumn()` makes a list plain white and edge to edge, `barTitle` puts a small title in the top bar, sheets use `Page` instead of `Form`. No large titles, no rounded cards. A row for an alarm that is off is grey.
 - Text uses `.face(...)`, not `.font(...)`, so Settings can switch it to Helvetica Neue. San Francisco is the default.
 - Settings can hide any `Feature` (`@AppStorage("hidden")`). A new optional feature gets a case there. Alarms always stays, and the gear moves to Alarms when World Clock is hidden.
 - `AlarmItem.due` is the ring an alarm waits for. `Store.retire` turns a one-time alarm off after it. `sync` never cancels one that is ringing or snoozing.

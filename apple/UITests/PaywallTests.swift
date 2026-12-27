@@ -85,7 +85,7 @@ final class PaywallTests: XCTestCase {
         picture("settings")
     }
 
-    /// Ege's report: a one-time alarm stayed on after it was dismissed. Sets one, lets it ring, stops it, looks at the switch.
+    /// Reported: a one-time alarm stayed on after it was dismissed. Sets one, lets it ring, stops it, looks at the switch.
     func testStoppedAlarmTurnsOff() throws {
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         launch(["-tab", "alarms"])
@@ -93,7 +93,7 @@ final class PaywallTests: XCTestCase {
         if allow.waitForExistence(timeout: 20) { allow.tap() }
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
         let t = f.string(from: .now.addingTimeInterval(120))
-        app.open(URL(string: "tocks://alarm?t=\(t)&label=Ege")!)
+        app.open(URL(string: "tocks://alarm?t=\(t)&label=Ring")!)
         let toggle = app.switches["Alarm \(t)"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 20))
         XCTAssertEqual(toggle.value as? String, "1")

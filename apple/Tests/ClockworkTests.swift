@@ -193,7 +193,7 @@ final class ClockworkTests: XCTestCase {
         }
     }
 
-    /// Ege's report: a one-time alarm stayed on after it was dismissed.
+    /// Reported: a one-time alarm stayed on after it was dismissed.
     func testOneTimeAlarmTurnsOffAfterRinging() {
         let store = Store(defaults: UserDefaults(suiteName: "tocks-test-\(UUID())")!)
         var check = AlarmItem(time: "07:00"); check.check = true
