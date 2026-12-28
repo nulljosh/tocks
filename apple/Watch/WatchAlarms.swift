@@ -42,7 +42,7 @@ struct WatchAlarms: View {
             }
             .overlay { if store.alarms.isEmpty { Text("No alarms. Tap + to add one.").multilineTextAlignment(.center).foregroundStyle(.secondary) } }
             .navigationTitle("Alarms")
-            .task { while !Task.isCancelled { now = .now; try? await Task.sleep(for: .seconds(15)) } }
+            .task { while !Task.isCancelled { now = .now; store.retire(); try? await Task.sleep(for: .seconds(15)) } }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { time = .now; adding = true } label: { Image(systemName: "plus") }.accessibilityLabel("Add Alarm")

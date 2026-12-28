@@ -18,7 +18,7 @@ struct RoutineSection: View {
                         Text(r.name.isEmpty ? String(localized: "Routine") : r.name)
                         Text(String(localized: "\(r.steps.count) steps") + " · " + Clockwork.durationText(r.steps.reduce(0) { $0 + $1.dur }) + " · "
                              + r.steps.map { $0.label.isEmpty ? Clockwork.durationText($0.dur) : $0.label }.joined(separator: ", "))
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .face(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button("Start") {
@@ -48,7 +48,7 @@ struct RoutineSection: View {
                 }
                 .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(.green).disabled(draft.isEmpty)
             }
-            Text("Set a time and label above, then add it as a step.").font(.footnote).foregroundStyle(.secondary)
+            Text("Set a time and label above, then add it as a step.").face(.footnote).foregroundStyle(.secondary)
             }
         }
     }

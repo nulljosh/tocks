@@ -103,3 +103,4 @@ App Store screens of Alarmy, Rise, Sleep Cycle, MultiTimer, Timer+, World Clock 
 - [ ] Built: rain, ocean and brown noise, and more routines. Submit in its turn (one submission a week)
 - [ ] Before submitting: add the Pro paragraph to the other eleven store descriptions, and deploy the privacy page
 - [ ] Ocean on the web too (native only for now)
+- [ ] The same flat look, hide switches and any colour on the web app (native only for now)

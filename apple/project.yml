@@ -131,6 +131,7 @@ targets:
       - path: Shared/Clockwork.swift
       - path: Shared/Models.swift
       - path: Shared/Store.swift
+      - path: Shared/Brand.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nulljosh.clock.tests

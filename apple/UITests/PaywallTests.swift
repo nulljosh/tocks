@@ -13,6 +13,7 @@ final class PaywallTests: XCTestCase {
     private func openPro() { launch(["-demo", "-tab", "world", "-settings", "YES"]) }
 
     private var store: SKTestSession!
+    private static var asked = false
     private let app = XCUIApplication()
 
     override func setUp() async throws {
@@ -85,10 +86,53 @@ final class PaywallTests: XCTestCase {
         picture("settings")
     }
 
+    /// Reported: a one-time alarm stayed on after it was dismissed. Sets one, lets it ring, stops it, looks at the switch.
+    func testStoppedAlarmTurnsOff() throws {
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        launch(["-tab", "alarms"])
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
+        let t = f.string(from: .now.addingTimeInterval(120))
+        app.open(URL(string: "tocks://alarm?t=\(t)&label=Ring")!)
+        let toggle = app.switches["Alarm \(t)"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 20))
+        XCTAssertEqual(toggle.value as? String, "1")
+        let stop = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'stop' AND NOT label CONTAINS[c] 'stopwatch'")).firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 180), "the alarm never rang: \(home.debugDescription)")
+        picture("ringing")
+        XCTAssertEqual(toggle.value as? String, "1", "still on while it rings")
+        stop.tap()
+        app.activate()
+        let off = expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: toggle)
+        let r = XCTWaiter().wait(for: [off], timeout: 30)
+        picture("stopped")
+        XCTAssertEqual(r, .completed, "the switch stayed on")
+    }
+
+    /// The flat pages: every tab, light and dark, then Helvetica, any colour, and most things hidden.
+    func testFlatPages() {
+        for tab in ["world", "alarms", "stopwatch", "timers"] {
+            launch(["-demo", "-tab", tab])
+            sleep(4); picture("flat-\(tab)")
+        }
+        for tab in ["alarms", "timers"] {
+            launch(["-demo", "-tab", tab, "-face", "helvetica", "-accent", "#FF3B30", "-hidden", "nightstand,plan,sleep,sounds,check,intervals,speak,recents,routines,countdowns"])
+            sleep(4); picture("lean-\(tab)")
+        }
+        launch(["-demo", "-tab", "world", "-hidden", "world,stopwatch", "-face", "helvetica"])
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 20), "Settings must stay in reach with World Clock hidden")
+        app.buttons["Settings"].tap()
+        waitFor("Accent Color"); picture("settings-helvetica")
+        app.swipeUp(); sleep(1); picture("settings-show")
+    }
+
     private func launch(_ arguments: [String]) {
         app.terminate()
         app.launchArguments = arguments
         app.launch()
+        // The first page that wants alarms asks once. Left alone, the next test starts the app over and iOS takes that as a no for good.
+        guard !Self.asked, arguments.contains(where: { ["alarms", "timers"].contains($0) }) else { return }
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 30) { allow.tap(); Self.asked = true }
     }
 
     /// One whole snapshot every few seconds: a live query times out on a slow CI simulator.

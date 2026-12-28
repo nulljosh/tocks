@@ -19,12 +19,12 @@ struct Nightstand: View {
                     case "analog": ClockFace(hands: ink, night: true).frame(maxWidth: 420).environment(\.colorScheme, .dark)
                     case "sun":
                         SunDial(p: Clockwork.dialPoint(ctx.date, lat: Self.here?[0], lon: Self.here?[1]), ink: ink).frame(maxWidth: 520)
-                        Text(digits).font(.system(size: 96, weight: .thin)).minimumScaleFactor(0.2).lineLimit(1).monospacedDigit()
+                        Text(digits).face(size: 96, .thin).minimumScaleFactor(0.2).lineLimit(1).monospacedDigit()
                     case "world":
-                        Text(digits).font(.system(size: 96, weight: .thin)).minimumScaleFactor(0.2).lineLimit(1).monospacedDigit()
+                        Text(digits).face(size: 96, .thin).minimumScaleFactor(0.2).lineLimit(1).monospacedDigit()
                         StandWorld(at: ctx.date, here: Self.here, ink: ink).frame(maxWidth: 900)
                     case "flip": FlipCards(text: digits, ink: ink, night: night)
-                    default: Text(digits).font(.system(size: 200, weight: .thin)).minimumScaleFactor(0.2).lineLimit(1).monospacedDigit()
+                    default: Text(digits).face(size: 200, .thin).minimumScaleFactor(0.2).lineLimit(1).monospacedDigit()
                     }
                     Text(ctx.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
                          + (store.nextAlarm(after: ctx.date).map { " · Alarm \($0.at.formatted(date: .omitted, time: .shortened))" } ?? ""))
@@ -68,7 +68,7 @@ struct FlipCards: View {
     var body: some View {
         HStack(spacing: 24) {
             ForEach(Array(text.split(separator: ":").enumerated()), id: \.offset) { _, part in
-                Text(part).font(.system(size: 180, weight: .medium)).monospacedDigit().minimumScaleFactor(0.2).lineLimit(1)
+                Text(part).face(size: 180, .medium).monospacedDigit().minimumScaleFactor(0.2).lineLimit(1)
                     .contentTransition(.numericText()).animation(.easeOut(duration: 0.4), value: String(part))
                     .padding(.horizontal, 20).padding(.vertical, 8)
                     .background(night ? Color(red: 0.12, green: 0.03, blue: 0.03) : Color(white: 0.11), in: RoundedRectangle(cornerRadius: 24))

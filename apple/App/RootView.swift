@@ -4,15 +4,20 @@ enum AppTab: String, CaseIterable { case world, alarms, stopwatch, timers }
 
 struct RootView: View {
     @AppStorage("tab") private var tab: AppTab = .world
+    @AppStorage("hidden") private var hidden = Hidden()
+    @State private var settings = UserDefaults.standard.bool(forKey: "settings")   // `-settings YES`, for tests
     @Environment(Store.self) private var store
     @ObservedObject private var pro = ProStore.shared
     var body: some View {
         TabView(selection: $tab) {
-            SwiftUI.Tab("World Clock", systemImage: "globe", value: AppTab.world) { WorldView() }
-            SwiftUI.Tab("Alarms", systemImage: "alarm.fill", value: AppTab.alarms) { AlarmsView() }
-            SwiftUI.Tab("Stopwatch", systemImage: "stopwatch.fill", value: AppTab.stopwatch) { StopwatchView() }
-            SwiftUI.Tab("Timers", systemImage: "timer", value: AppTab.timers) { TimersView() }
+            if !hidden[.world] { SwiftUI.Tab("World Clock", systemImage: "globe", value: AppTab.world) { WorldView(settings: $settings) } }
+            SwiftUI.Tab("Alarms", systemImage: "alarm.fill", value: AppTab.alarms) { AlarmsView(settings: $settings) }
+            if !hidden[.stopwatch] { SwiftUI.Tab("Stopwatch", systemImage: "stopwatch.fill", value: AppTab.stopwatch) { StopwatchView() } }
+            if !hidden[.timers] { SwiftUI.Tab("Timers", systemImage: "timer", value: AppTab.timers) { TimersView() } }
         }
+        .face(.body)
+        .sheet(isPresented: $settings) { SettingsView() }   // here, so hiding a tab does not close it
+        .onChange(of: Feature(rawValue: tab.rawValue).map { hidden[$0] } ?? false, initial: true) { _, gone in if gone { tab = .alarms } }
         .proPlans($pro.showingPlans)
         .onOpenURL { url in Links.handle(url, tab: $tab, store: store) }
     }

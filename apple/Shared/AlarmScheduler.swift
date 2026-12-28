@@ -15,14 +15,36 @@ import SwiftUI
 final class AlarmScheduler {
     var allowed: Bool?
 
+    /// Alarms ringing or snoozing right now. A minute's grace covers the moment before AlarmKit says so.
+    private func busy(_ store: Store) -> Set<UUID> {
+        #if os(iOS)
+        let due = Dictionary(store.alarms.map { ($0.id, $0.due ?? .distantFuture) }, uniquingKeysWith: { a, _ in a })
+        return Set(((try? AlarmManager.shared.alarms) ?? []).filter { a in due[a.id].map { $0 <= .now && (a.state != .scheduled || $0 > .now.addingTimeInterval(-60)) } ?? false }.map(\.id))
+        #else
+        return []
+        #endif
+    }
+
+    func retire(_ store: Store) { store.retire(busy: busy(store)) }
+
+    /// iPhone: AlarmKit says when an alarm was stopped, so its switch goes off as you watch.
+    func watch(_ store: Store) async {
+        #if os(iOS)
+        for await _ in AlarmManager.shared.alarmUpdates { retire(store) }
+        #endif
+    }
+
     func sync(_ store: Store) async {
+        retire(store)
         #if os(iOS)
         let m = AlarmManager.shared
         if m.authorizationState == .notDetermined { _ = try? await m.requestAuthorization() }
         allowed = m.authorizationState == .authorized
         guard allowed == true else { return }
-        for a in (try? m.alarms) ?? [] where a.countdownDuration == nil || a.schedule != nil { try? m.cancel(id: a.id) }
-        var list = store.alarms.filter(\.on).map { ($0.id, $0.label.isEmpty ? "Alarm" : $0.label, $0.time, $0.days, $0.skip == nil ? nil : Clockwork.nextFire($0, after: .now), $0.snooze ? $0.snoozeMin : 0) }
+        // One that is ringing or snoozing is left alone: cancelling it here ended the snooze when the app was opened.
+        let ringing = busy(store).intersection(store.alarms.filter(\.on).map(\.id))
+        for a in (try? m.alarms) ?? [] where (a.countdownDuration == nil || a.schedule != nil) && !ringing.contains(a.id) && (a.schedule != nil || a.state != .alerting) { try? m.cancel(id: a.id) }
+        var list = store.alarms.filter { $0.on && !ringing.contains($0.id) }.map { ($0.id, $0.label.isEmpty ? "Alarm" : $0.label, $0.time, $0.days, $0.skip == nil ? nil : Clockwork.nextFire($0, after: .now), $0.snooze ? $0.snoozeMin : 0) }
         if store.sleep.on { list.append((Self.wakeID, "Good morning", store.sleep.wake, store.sleep.days, nil, store.sleep.snooze ? 9 : 0)) }
         for (id, label, time, days, skipTo, snooze) in list {
             let m2 = Clockwork.minutes(time)
@@ -72,7 +94,7 @@ final class AlarmScheduler {
         #if os(iOS)
         let m = AlarmManager.shared
         guard m.authorizationState == .authorized else { return }
-        for a in (try? m.alarms) ?? [] where a.schedule == nil { try? m.cancel(id: a.id) }
+        for a in (try? m.alarms) ?? [] where a.schedule == nil && a.state != .alerting { try? m.cancel(id: a.id) }
         for t in store.timers {
             guard let end = t.end, end > .now else { continue }
             let label = t.label.isEmpty ? "Timer" : t.label

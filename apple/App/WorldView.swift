@@ -48,8 +48,8 @@ struct TimeText: View {
         let full = date.formatted(f)
         let parts = full.split(separator: " ", maxSplits: 1)
         HStack(alignment: .firstTextBaseline, spacing: 2) {
-            Text(parts.first.map(String.init) ?? full).font(.system(size: size, weight: weight))
-            if parts.count == 2 { Text(parts[1]).font(.system(size: size * 0.5)) }
+            Text(parts.first.map(String.init) ?? full).face(size: size, weight)
+            if parts.count == 2 { Text(parts[1]).face(size: size * 0.5) }
         }
     }
 }
@@ -67,11 +67,12 @@ enum WorldTop: String, CaseIterable {
 }
 
 struct WorldView: View {
+    @AppStorage("hidden") private var hidden = Hidden()
+    @Binding var settings: Bool
     @AppStorage("worldTop") private var top: WorldTop = .map
     @AppStorage("accent", store: Accent.defaults) private var accent: Accent = .blue   // redraws the map when it changes
     @Environment(Store.self) private var store
     @State private var adding = false
-    @State private var settings = UserDefaults.standard.bool(forKey: "settings")   // `-settings YES`, for tests
     @State private var stand = false
     @State private var detail: City?
     @State private var plan = 0.0   // 15 minute steps, -48 to 48
@@ -85,7 +86,7 @@ struct WorldView: View {
                         else { TimelineView(.everyMinute) { ctx in WorldMap(zones: store.zones, at: ctx.date.addingTimeInterval(plan * 900), pin: accent.color) } }
                         TimelineView(.periodic(from: .now, by: 1)) { ctx in
                             VStack(spacing: 6) {
-                                Text(ctx.date.formatted(date: .omitted, time: .standard)).font(.system(size: top == .map ? 34 : 52, weight: .light)).monospacedDigit()
+                                Text(ctx.date.formatted(date: .omitted, time: .standard)).face(size: top == .map ? 34 : 52, .light).monospacedDigit()
                                 Text(ctx.date.formatted(.dateTime.weekday(.wide).month(.wide).day())).foregroundStyle(.secondary)
                                 if let n = store.nextAlarm(after: ctx.date) {
                                     Text("Next alarm \(n.at.formatted(.dateTime.weekday(.abbreviated).hour().minute()))").foregroundStyle(.secondary)
@@ -93,7 +94,7 @@ struct WorldView: View {
                             }
                         }
                     }
-                    .frame(maxWidth: .infinity).listRowBackground(Color.clear).listRowInsets(.horizontal, 0)
+                    .frame(maxWidth: .infinity).listRowBackground(Color.clear).listRowInsets(.horizontal, 0).listRowSeparator(.hidden)
                 } }
                 #if os(macOS)
                 Section {
@@ -114,30 +115,30 @@ struct WorldView: View {
                     .onMove { store.zones.move(fromOffsets: $0, toOffset: $1) }
                 }
                 #endif
-                Section("Plan across cities") {
+                if !hidden[.plan] { Section("Plan across cities") {
                     HStack {
                         Slider(value: $plan, in: -48...48, step: 1).accessibilityLabel("Plan across cities")
                         Text(plan == 0 ? "Now" : planText).monospacedDigit().frame(minWidth: 72, alignment: .trailing)
                     }
                     if plan != 0 { Button("Back to now") { plan = 0 } }
-                }
+                } }
             }
             .readableColumn()
-            .navigationTitle("World Clock")
+            .onChange(of: hidden[.plan]) { plan = 0 }
+            .barTitle("World Clock")
             .toolbar {
                 #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
                 #endif
                 // Two groups on the glass, like Apple's apps: the views, then the one action.
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button { stand = true } label: { Label("Nightstand", systemImage: "moon") }
+                    if !hidden[.nightstand] { Button { stand = true } label: { Label("Nightstand", systemImage: "moon") } }
                     Button { settings = true } label: { Label("Settings", systemImage: "gearshape") }
                 }
                 ToolbarSpacer(.fixed, placement: .primaryAction)
                 ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Label("Add City", systemImage: "plus") } }
             }
             .sheet(isPresented: $adding) { AddCity() }
-            .sheet(isPresented: $settings) { SettingsView() }
             .sheet(item: $detail) { CityDetail(city: $0) }
             #if os(iOS)
             .fullScreenCover(isPresented: $stand) { Nightstand() }
@@ -159,8 +160,8 @@ struct CityRow: View {
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(Clockwork.offsetLabel(zone: city.zone, at: at)).font(.footnote).foregroundStyle(.secondary)
-                Text(city.name).font(.title3)
+                Text(Clockwork.offsetLabel(zone: city.zone, at: at)).face(.footnote).foregroundStyle(.secondary)
+                Text(city.name).face(.title3)
             }
             Spacer()
             if let day = Cities.isDay(city, at: at) {
@@ -191,7 +192,11 @@ struct WorldMap: View {
         Canvas { g, size in
             let k = size.width / 360
             func pt(_ lat: Double, _ lon: Double) -> CGPoint { CGPoint(x: (lon + 180) * k, y: (Self.north - lat) * k) }
+            #if os(iOS)
+            let card = Path(CGRect(origin: .zero, size: size))   // edge to edge
+            #else
             let card = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 16)
+            #endif
             g.clip(to: card); g.fill(card, with: .color(.secondary.opacity(0.08)))
             g.fill(Self.land.applying(.init(scaleX: k, y: k)), with: .color(.secondary.opacity(0.35)))
             let s = Clockwork.subsolar(at), edge = s.lat > 0 ? size.height : 0
@@ -235,8 +240,8 @@ struct CityCard: View {
                 VStack(spacing: 6) {
                     ClockFace(zone: TimeZone(identifier: city.zone) ?? .current, shift: shift, night: Cities.isDay(city, at: at).map { !$0 } ?? false)
                         .frame(width: 112).padding(.bottom, 4)
-                    Text(city.name).font(.headline).lineLimit(1)
-                    Text(Clockwork.offsetLabel(zone: city.zone, at: at)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(city.name).face(.headline).lineLimit(1)
+                    Text(Clockwork.offsetLabel(zone: city.zone, at: at)).face(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity).padding(12)
                 .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
@@ -262,8 +267,9 @@ struct AddCity: View {
                     dismiss()
                 }
             }
+            .listStyle(.plain)
             .searchable(text: $q, prompt: "Search for a city")
-            .navigationTitle("Choose a City")
+            .barTitle("Choose a City")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
     }
@@ -311,7 +317,8 @@ struct CityDetail: View {
                     }
                 }
             }
-            .navigationTitle(current.name)
+            .listStyle(.plain)
+            .barTitle(verbatim: current.name)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear { nick = city.nick ?? "" }
         }

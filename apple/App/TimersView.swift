@@ -3,6 +3,7 @@ import SwiftUI
 struct TimersView: View {
     @Environment(Store.self) private var store
     @Environment(AlarmScheduler.self) private var scheduler
+    @AppStorage("hidden") private var hidden = Hidden()
     @State private var h = 0
     @State private var m = 5
     @State private var s = 0
@@ -21,16 +22,16 @@ struct TimersView: View {
                         wheel($h, 0..<24, "hours"); wheel($m, 0..<60, "min"); wheel($s, 0..<60, "sec")
                     }
                     LabeledContent("Label") { TextField("Label", text: $label, prompt: Text("Timer")).labelsHidden().multilineTextAlignment(.trailing) }
-                    Toggle("Intervals", isOn: $intervals).toggleStyle(.switch)
-                    if intervals {
+                    if !hidden[.intervals] { Toggle("Intervals", isOn: $intervals).toggleStyle(.switch) }
+                    if intervals && !hidden[.intervals] {
                         Picker("Rest", selection: $rest) { ForEach(Self.rests, id: \.self) { Text(Clockwork.durationText(TimeInterval($0))).tag($0) } }
                         Picker("Rounds", selection: $rounds) { ForEach(2...20, id: \.self) { Text("\($0)").tag($0) } }
                     }
-                    Toggle("Speak", isOn: $speak).toggleStyle(.switch)
+                    if !hidden[.speak] { Toggle("Speak", isOn: $speak).toggleStyle(.switch) }
                     HStack {
                         Spacer()
-                        Button("Start") { store.startTimer(TimeInterval(h * 3600 + m * 60 + s), label: label, rest: intervals ? TimeInterval(rest) : nil, rounds: intervals ? rounds : nil) }
-                            .font(.title3).frame(width: 84, height: 84).background(.green.opacity(0.2), in: Circle()).foregroundStyle(.green)
+                        Button("Start") { let on = intervals && !hidden[.intervals]; store.startTimer(TimeInterval(h * 3600 + m * 60 + s), label: label, rest: on ? TimeInterval(rest) : nil, rounds: on ? rounds : nil) }
+                            .face(.title3).frame(width: 84, height: 84).background(.green.opacity(0.2), in: Circle()).foregroundStyle(.green)
                             .buttonStyle(.plain).disabled(h + m + s == 0)
                         Spacer()
                     }
@@ -50,7 +51,7 @@ struct TimersView: View {
                             .onDelete { store.presets.remove(atOffsets: $0) }
                     }
                 }
-                if !store.recents.isEmpty {
+                if !store.recents.isEmpty && !hidden[.recents] {
                     Section("Recents") {
                         ForEach(store.recents, id: \.self) { r in
                             saved(r) {
@@ -60,11 +61,11 @@ struct TimersView: View {
                         }
                     }
                 }
-                RoutineSection(dur: TimeInterval(h * 3600 + m * 60 + s), label: $label)
-                CountdownSection()
+                if !hidden[.routines] { RoutineSection(dur: TimeInterval(h * 3600 + m * 60 + s), label: $label) }
+                if !hidden[.countdowns] { CountdownSection() }
             }
             .readableColumn()
-            .navigationTitle("Timers")
+            .barTitle("Timers")
             .onChange(of: store.timers) { Task { await scheduler.syncTimers(store) } }
         }
     }
@@ -73,8 +74,8 @@ struct TimersView: View {
     private func saved(_ r: Recent, @ViewBuilder extra: () -> some View) -> some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(Clockwork.timerText(r.dur)).font(.system(.title, weight: .light))
-                Text((r.label.isEmpty ? Clockwork.durationText(r.dur) : r.label) + (r.rounds.map { " · " + String(localized: "\($0) rounds") } ?? "")).font(.subheadline).foregroundStyle(.secondary)
+                Text(Clockwork.timerText(r.dur)).face(.title, .light)
+                Text((r.label.isEmpty ? Clockwork.durationText(r.dur) : r.label) + (r.rounds.map { " · " + String(localized: "\($0) rounds") } ?? "")).face(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
             extra()
@@ -106,9 +107,9 @@ struct TimerRow: View {
             }
             .frame(width: 48, height: 48)
             VStack(alignment: .leading) {
-                Text(Clockwork.timerText(left)).font(.system(.title, weight: .light)).monospacedDigit()
+                Text(Clockwork.timerText(left)).face(.title, .light).monospacedDigit()
                 Text([timer.steps.map { Clockwork.stepText($0, timer.step ?? 0) }, timer.rounds.map { (timer.phase == "rest" ? String(localized: "Rest") : String(localized: "Work")) + " " + String(localized: "\(timer.round ?? 1) of \($0)") }, timer.label.isEmpty ? nil : timer.label, timer.end.map { String(localized: "Ends \($0.formatted(date: .omitted, time: .shortened))") } ?? String(localized: "Paused")]
-                    .compactMap { $0 }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
+                    .compactMap { $0 }.joined(separator: " · ")).face(.subheadline).foregroundStyle(.secondary)
                 Button { store.addMinute(timer.id) } label: { Text(verbatim: "+1 " + String(localized: "min")) }
                     .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small).accessibilityLabel("Add 1 minute")
             }
@@ -116,9 +117,10 @@ struct TimerRow: View {
             Button(timer.end == nil ? "Resume" : "Pause") { pause() }.buttonStyle(.bordered).buttonBorderShape(.capsule)
         }
         // ponytail: an interval rolls on only while the app is open; closed, each phase ends as its own AlarmKit timer alert.
-        .onChange(of: left <= 0) { _, done in
-            guard done, timer.end != nil else { return }
-            if !store.advance(timer.id) { store.timers.removeAll { $0.id == timer.id } }
+        // initial: one that ended while the app was closed is cleared too, not left at 00:00.
+        .onChange(of: left <= 0, initial: true) { _, done in
+            guard done, let end = timer.end else { return }
+            if end < .now.addingTimeInterval(-600) || !store.advance(timer.id) { store.timers.removeAll { $0.id == timer.id } }
             else if speak, let t = store.timers.first(where: { $0.id == timer.id }) {
                 Chime.say(t.steps.map { Clockwork.stepText($0, t.step ?? 0) } ?? Clockwork.cueText(phase: t.phase ?? "work", round: t.round ?? 1, rounds: t.rounds ?? 1))
             }
@@ -139,26 +141,63 @@ struct SettingsView: View {
     @State private var importing = false
     @State private var note: String?
     @AppStorage("accent", store: Accent.defaults) private var accent: Accent = .blue
+    @AppStorage("face") private var face: Face = .system
+    @AppStorage("hidden") private var hidden = Hidden()
+    @AppStorage("tmSpeak") private var speak = false
+    @Environment(AlarmScheduler.self) private var scheduler
+    @State private var hex = ""
     @AppStorage("worldTop") private var top: WorldTop = .map
 
     var body: some View {
         NavigationStack {
-            Form {
+            Page {
+                if ProStore.canSell { Section { ProRow() } footer: { ProFooter() } }
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 Link("tocks.jaybulb.com", destination: URL(string: "https://tocks.jaybulb.com/")!)
                 Section {
-                    Picker("Accent Color", selection: $accent) { ForEach(Accent.allCases, id: \.self) { Text($0.name).tag($0) } }
+                    VStack(alignment: .leading) {
+                        Text("Accent Color")
+                        HStack(spacing: 0) {
+                            ForEach(Accent.order, id: \.self) { a in
+                                Button { accent = a } label: {
+                                    Circle().fill(a.color).frame(width: 28, height: 28)
+                                        .overlay { if a == accent { Circle().strokeBorder(.background, lineWidth: 2).padding(2) } }
+                                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain).accessibilityLabel(Text(a.name)).accessibilityAddTraits(a == accent ? .isSelected : [])
+                            }
+                            // The system's picker: grid, spectrum, sliders and saved colours.
+                            ColorPicker("Custom", selection: Binding { accent.color } set: { c in
+                                let r = c.resolve(in: EnvironmentValues())
+                                func b(_ v: Float) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+                                accent = .custom(b(r.red) << 16 | b(r.green) << 8 | b(r.blue))
+                            }, supportsOpacity: false).labelsHidden().frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                    }
+                    LabeledContent("Hex") {
+                        TextField("Hex", text: $hex, prompt: Text(verbatim: "#0A5FD6")).labelsHidden().multilineTextAlignment(.trailing).monospaced().autocorrectionDisabled()
+                            #if os(iOS)
+                            .textInputAutocapitalization(.characters)
+                            #endif
+                            .onChange(of: hex) { if let a = Accent(rawValue: hex), case .custom = a, a != accent { accent = a } }
+                    }
+                    .onChange(of: accent, initial: true) { if case .custom = accent { if Accent(rawValue: hex) != accent { hex = accent.rawValue } } else { hex = "" } }
+                    Picker("Font", selection: $face) { Text(verbatim: "San Francisco").tag(Face.system); Text(verbatim: "Helvetica Neue").tag(Face.helvetica) }
                     Picker("Top of World Clock", selection: $top) { ForEach(WorldTop.allCases, id: \.self) { Text($0.name).tag($0) } }
                 }
-                if ProStore.canSell { Section { ProRow() } footer: { ProFooter() } }
+                Section {
+                    ForEach(Feature.allCases, id: \.self) { f in
+                        Toggle(f.name, isOn: Binding { !hidden[f] } set: { hide(f, !$0) }).tint(.green)
+                    }
+                } header: { Text("Show").solidHeader() } footer: { Text("Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.") }
                 Section {
                     Button("Export Backup") { exporting = true }
                     Button("Import Backup") { importing = true }
-                } header: { Text("Backup") } footer: { Text("One file with your alarms, cities and timers. Works with Tocks on the web too.") }
+                } header: { Text("Backup").solidHeader() } footer: { Text("One file with your alarms, cities and timers. Works with Tocks on the web too.") }
                 if let note { Text(note).foregroundStyle(.secondary) }
                 Section { Text("Everything stays on this device. No account, no tracking.").foregroundStyle(.secondary) }
             }
-            .navigationTitle("Settings")
+            .barTitle("Settings")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .fileExporter(isPresented: $exporting, document: BackupFile(data: store.backup()), contentType: .json, defaultFilename: "tocks-backup") { _ in }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
@@ -169,6 +208,18 @@ struct SettingsView: View {
                     note = "Restored \(n.alarms) alarms and \(n.cities) cities"
                 } catch { note = error.localizedDescription }
             }
+        }
+    }
+
+    /// Nothing hidden keeps running: the sleep alarm goes off, noise stops, timers go quiet.
+    private func hide(_ f: Feature, _ on: Bool) {
+        hidden[f] = on
+        guard on else { return }
+        switch f {
+        case .sleep: store.sleep.on = false; Task { await scheduler.sync(store) }
+        case .sounds: SleepSounds.shared.stop()
+        case .speak: speak = false
+        default: break
         }
     }
 }

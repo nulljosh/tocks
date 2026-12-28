@@ -3,6 +3,8 @@ import SwiftUI
 struct AlarmsView: View {
     @Environment(Store.self) private var store
     @Environment(AlarmScheduler.self) private var scheduler
+    @AppStorage("hidden") private var hidden = Hidden()
+    @Binding var settings: Bool
     @State private var editing: AlarmItem?
     @State private var sleepSheet = false
     @State private var sum = Clockwork.newSum()
@@ -18,8 +20,8 @@ struct AlarmsView: View {
                     Section {
                         HStack {
                             VStack(alignment: .leading) {
-                                Text("Are you up?").font(.title2)
-                                Text("Rings again at \(c.rang.addingTimeInterval(Clockwork.checkGap).formatted(date: .omitted, time: .shortened))").font(.subheadline).foregroundStyle(.secondary)
+                                Text("Are you up?").face(.title2)
+                                Text("Rings again at \(c.rang.addingTimeInterval(Clockwork.checkGap).formatted(date: .omitted, time: .shortened))").face(.subheadline).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if !c.alarm.mission {
@@ -35,58 +37,64 @@ struct AlarmsView: View {
                                     .keyboardType(.numberPad)
                                     #endif
                             }
-                            .font(.title2)
+                            .face(.title2)
                             .onChange(of: answer) { if Int(answer) == sum.a { answer = ""; sum = Clockwork.newSum(); store.awake = .now; Task { await scheduler.sync(store) } } }
                         }
                     }
                 }
-                Section {
+                if !hidden[.sleep] { Section {
                     // Sleep row like iOS: the wake time big, which morning, one button to change it.
                     HStack {
                         if store.sleep.on, let w = Clockwork.fireTime(store.sleep.wake, days: store.sleep.days, after: .now) {
                             VStack(alignment: .leading) {
                                 TimeText(date: w, size: 48, weight: .ultraLight)
-                                Text(Clockwork.dayWord(w, from: .now)).font(.subheadline).foregroundStyle(.secondary)
+                                Text(Clockwork.dayWord(w, from: .now)).face(.subheadline).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Button("Change") { sleepSheet = true }.buttonStyle(.bordered).buttonBorderShape(.capsule)
                         } else {
-                            VStack(alignment: .leading) { Text("No Alarm").font(.title2); Text("Set a bedtime and a wake up time").font(.subheadline).foregroundStyle(.secondary) }
+                            VStack(alignment: .leading) { Text("No Alarm").face(.title2); Text("Set a bedtime and a wake up time").face(.subheadline).foregroundStyle(.secondary) }
                             Spacer()
                             Button("Set Up") { sleepSheet = true }.buttonStyle(.bordered).buttonBorderShape(.capsule)
                         }
                     }
-                } header: { Label("Sleep | Wake Up", systemImage: "bed.double.fill") }
-                SleepSoundsSection()
+                } header: { Label("Sleep | Wake Up", systemImage: "bed.double.fill") } }
+                if !hidden[.sounds] { SleepSoundsSection() }
 
-                Section("Other") {
+                Section {
                     if store.alarms.isEmpty { Text("No alarms. Tap + to add one.").foregroundStyle(.secondary) }
                     ForEach($store.alarms) { $a in
                         HStack {
                             Button { editing = a } label: {
                                 VStack(alignment: .leading) {
                                     TimeText(date: Self.at(a.time), size: 48, weight: .ultraLight)
-                                    Text(meta(a)).font(.subheadline).foregroundStyle(.secondary)
+                                    Text(meta(a)).face(.subheadline).foregroundStyle(.secondary)
                                 }
                                 .opacity(a.on ? 1 : 0.5).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             Toggle("Alarm \(a.time)", isOn: $a.on).labelsHidden().toggleStyle(.switch).tint(.green)
                         }
+                        .listRowBackground(a.on ? nil : Color.gray.opacity(0.12))   // off: the whole row greys out, as on iOS 7
                     }
                     .onDelete { store.alarms.remove(atOffsets: $0) }
-                }
+                } header: { if !hidden[.sleep] || !hidden[.sounds] { Text("Other") } }
                 if scheduler.allowed == false {
                     Section { Text("Alarms are turned off for Tocks in Settings, so they cannot ring.").foregroundStyle(.red) }
                 }
             }
             .readableColumn()
-            .navigationTitle("Alarms")
-            .task { while !Task.isCancelled { now = .now; try? await Task.sleep(for: .seconds(15)) } }
+            .barTitle("Alarms")
+            .task { while !Task.isCancelled { now = .now; scheduler.retire(store); try? await Task.sleep(for: .seconds(15)) } }
             .toolbar {
                 #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
                 #endif
+                // Settings lives on World Clock; with that tab hidden, here.
+                if hidden[.world] {
+                    ToolbarItem(placement: .primaryAction) { Button { settings = true } label: { Label("Settings", systemImage: "gearshape") } }
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button { editing = AlarmItem(time: Self.hm(.now)) } label: { Label("Add Alarm", systemImage: "plus") }
                 }
@@ -118,7 +126,7 @@ struct DayChips: View {
                 let on = days.contains(d)
                 Button(["S", "M", "T", "W", "T", "F", "S"][d]) { if on { days.removeAll { $0 == d } } else { days.append(d) } }
                     .frame(maxWidth: .infinity, minHeight: 40).background(on ? Color.tocks : Color.secondary.opacity(0.15), in: Circle())
-                    .foregroundStyle(on ? Color(light: .white, dark: .black) : .primary).buttonStyle(.plain)
+                    .foregroundStyle(on ? Accent.current.ink : .primary).buttonStyle(.plain)
                     .accessibilityLabel(Clockwork.dayShort[d]).accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -128,13 +136,14 @@ struct DayChips: View {
 struct AlarmSheet: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("hidden") private var hidden = Hidden()
     @State var alarm: AlarmItem
     @State private var time = Date.now
 
     var body: some View {
         let exists = store.alarms.contains { $0.id == alarm.id }
         NavigationStack {
-            Form {
+            Page {
                 DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
                     #if os(iOS)
                     .datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity)
@@ -144,8 +153,8 @@ struct AlarmSheet: View {
                     TextField("Label", text: $alarm.label, prompt: Text("Alarm"))
                     Toggle("Snooze", isOn: $alarm.snooze)
                     if alarm.snooze { Picker("Snooze Length", selection: $alarm.snoozeMin) { ForEach(1...15, id: \.self) { Text("\($0) min") } } }
-                    Toggle("Wake Up Check", isOn: $alarm.check)
-                    Toggle("Solve to Stop", isOn: $alarm.mission)
+                    if !hidden[.check] || alarm.check { Toggle("Wake Up Check", isOn: $alarm.check) }
+                    if !hidden[.check] || alarm.mission { Toggle("Solve to Stop", isOn: $alarm.mission) }
                 }
                 if exists {
                     Section {
@@ -159,13 +168,10 @@ struct AlarmSheet: View {
                     }
                 }
             }
-            .navigationTitle(exists ? "Edit Alarm" : "Add Alarm")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
+            .barTitle(exists ? "Edit Alarm" : "Add Alarm")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { alarm.time = AlarmsView.hm(time); alarm.on = true; save() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { alarm.time = AlarmsView.hm(time); alarm.on = true; alarm.due = nil; save() } }
             }
             .onAppear { time = AlarmsView.at(alarm.time) }
         }
@@ -186,7 +192,7 @@ struct SleepSheet: View {
     @State private var wake = Date.now
     var body: some View {
         NavigationStack {
-            Form {
+            Page {
                 Toggle("Sleep Schedule", isOn: $plan.on)
                 DatePicker("Bedtime", selection: $bed, displayedComponents: .hourAndMinute)
                 DatePicker("Wake Up", selection: $wake, displayedComponents: .hourAndMinute)
@@ -198,7 +204,7 @@ struct SleepSheet: View {
                 }
                 Toggle("Snooze", isOn: $plan.snooze)
             }
-            .navigationTitle("Sleep Schedule")
+            .barTitle("Sleep Schedule")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { plan.bed = AlarmsView.hm(bed); plan.wake = AlarmsView.hm(wake); store.sleep = plan; dismiss() } }
