@@ -15,8 +15,10 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     private func push() {
-        guard WCSession.default.activationState == .activated, let cities else { return }
-        try? WCSession.default.updateApplicationContext(["zones": cities])
+        let s = WCSession.default
+        NSLog("WCPROOF phone state=%d paired=%d installed=%d bytes=%d", s.activationState.rawValue, s.isPaired ? 1 : 0, s.isWatchAppInstalled ? 1 : 0, cities?.count ?? -1)
+        guard s.activationState == .activated, let cities else { return }
+        do { try s.updateApplicationContext(["zones": cities]); NSLog("WCPROOF sent") } catch { NSLog("WCPROOF send failed %@", "\(error)") }
     }
 
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) { DispatchQueue.main.async { self.push() } }

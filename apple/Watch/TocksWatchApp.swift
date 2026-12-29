@@ -45,6 +45,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     }
 
     private func take(_ context: [String: Any]) {
+        NSLog("WCPROOF watch got keys=%@", context.keys.joined(separator: ","))
         guard let data = context["zones"] as? Data, let zones = try? JSONDecoder.clock.decode([City].self, from: data) else { return }
         DispatchQueue.main.async { if self.store?.zones != zones { self.store?.zones = zones } }
     }
