@@ -6,8 +6,35 @@ on:
 permissions:
   contents: read
 jobs:
-  shots:
-    runs-on: macos-26
+  phone:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/x.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/x.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP" && cd apple && "$RUNNER_TEMP/xcodegen/bin/xcodegen" --quiet
+      # The App Store's pictures come from the real app, and this is the only look at the watch app.
+      - name: Pictures and city sync
+        run: |
+          export DEVELOPER_DIR=$(ls -d /Applications/Xcode_2*.app | grep -vi beta | sort -V | tail -1)
+          xcodebuild build -quiet -project apple/Tocks.xcodeproj -scheme Tocks-iOS -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Tocks.app"
+          pick() { xcrun simctl list devices available | grep -m1 "$1" | grep -oE "[0-9A-F-]{36}"; }
+          P=$(pick "iPhone 17 Pro Max"); xcrun simctl boot "$P"; xcrun simctl bootstatus "$P" -b > /dev/null; xcrun simctl install "$P" "$APP"
+          S="$RUNNER_TEMP/shots"; mkdir -p "$S"
+          phone() { xcrun simctl launch --terminate-running-process "$P" com.nulljosh.clock -demo -tab "$1"; sleep 30; xcrun simctl io "$P" screenshot "$S/$2.png"; }
+          watch() { xcrun simctl launch --terminate-running-process "$W" com.nulljosh.clock.watchkitapp "$@"; }
+          xcrun simctl status_bar "$P" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          phone world warm-up; rm "$S/warm-up.png"   # the first launch can raise a sign-in box
+          phone world phone-1-world; phone alarms phone-2-alarms; phone timers phone-3-timers; phone stopwatch phone-4-stopwatch
+          xcrun simctl ui "$P" appearance dark; phone world phone-5-dark
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
+  sync:
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -30,11 +57,7 @@ jobs:
           S="$RUNNER_TEMP/shots"; mkdir -p "$S"
           phone() { xcrun simctl launch --terminate-running-process "$P" com.nulljosh.clock -demo -tab "$1"; sleep 30; xcrun simctl io "$P" screenshot "$S/$2.png"; }
           watch() { xcrun simctl launch --terminate-running-process "$W" com.nulljosh.clock.watchkitapp "$@"; }
-          for i in 0 1 2 3; do watch -demo -wpage $i; sleep 20; xcrun simctl io "$W" screenshot "$S/watch-$i.png"; done
-          xcrun simctl status_bar "$P" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-          phone world warm-up; rm "$S/warm-up.png"   # the first launch can raise a sign-in box
-          phone world phone-1-world; phone alarms phone-2-alarms; phone timers phone-3-timers; phone stopwatch phone-4-stopwatch
-          xcrun simctl ui "$P" appearance dark; phone world phone-5-dark
+          phone world sync-phone
           # The phone's four demo cities have to arrive on the watch, which starts with three.
           watch -wpage 0; sleep 20; xcrun simctl launch --terminate-running-process "$P" com.nulljosh.clock -demo -tab world; sleep 45
           for d in "$P" "$W"; do xcrun simctl spawn "$d" log show --last 5m --style compact --predicate 'eventMessage CONTAINS "WCPROOF"' > "$S/log-$d.txt" || true; done
@@ -44,4 +67,4 @@ jobs:
           plutil -extract zones raw -o - "$F" | base64 -d | tee "$S/watch-zones.json"; grep -q Sydney "$S/watch-zones.json"
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: shots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
+        with: { name: sync, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
