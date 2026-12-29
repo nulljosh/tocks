@@ -8,6 +8,7 @@
   var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   function size() {
     W = canvas.width = Math.ceil(box.clientWidth / 3); H = canvas.height = Math.ceil(box.clientHeight / 3);
+    canvas.style.width = W * 3 + 'px'; canvas.style.height = H * 3 + 'px';   // exactly 3px a dot, or the grid cuts through them
     img = ctx.createImageData(W, H); px = new Uint32Array(img.data.buffer);
     var c = getComputedStyle(box).color.match(/\d+/g);
     ink = (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0;   // little endian: ABGR
