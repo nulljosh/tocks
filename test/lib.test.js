@@ -275,6 +275,13 @@ test('countdowns to a date', () => {
   assert.deepEqual(back.countdowns, [{ label: 'Trip', date: '2026-12-24' }]);
 });
 
+test('any colour as the accent', () => {
+  assert.deepEqual(L.tint('#d6246e'), { light: '#d6246e', dark: '#d6246e', ink: '#ffffff', 'ink-dark': '#ffffff' });
+  assert.deepEqual(L.tint('#ffffff'), { light: '#999999', dark: '#ffffff', ink: '#000000', 'ink-dark': '#000000' }, 'white is darkened on the white page');
+  assert.deepEqual(L.tint('#000000'), { light: '#000000', dark: '#999999', ink: '#ffffff', 'ink-dark': '#000000' }, 'black is lightened on the black page');
+  for (const bad of [null, '', 'red', '#fff', '#12345g', '#1234567']) assert.equal(L.tint(bad), null, String(bad));
+});
+
 test('next clock change', () => {
   const now = new Date('2026-10-26T06:30:00Z'), v = L.nextShift('America/New_York', now);
   assert.equal(v.at.toISOString(), '2026-11-01T06:00:00.000Z'); assert.deepEqual([v.from, v.to], [-240, -300]);

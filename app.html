@@ -25,7 +25,7 @@
 <body>
 <main>
   <section id="world">
-    <header><h1>World Clock</h1><span class="tools"><button class="link" id="worldEdit">Edit</button><button class="tool" id="standOpen" aria-label="Nightstand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="tool" id="settingsOpen" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span></header>
+    <header><h1>World Clock</h1><span class="tools"><button class="link" id="worldEdit">Edit</button><button class="tool" id="standOpen" data-f="nightstand" aria-label="Nightstand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="tool" id="settingsOpen" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span></header>
     <div class="here">
     <svg class="face" viewBox="-110 -110 220 220" aria-hidden="true">
       <circle class="rim" r="106"/>
@@ -49,7 +49,7 @@
     <datalist id="cityList"></datalist>
     </div>
     <div class="group" id="zones"></div>
-    <div class="scrub">
+    <div class="scrub" data-f="plan">
       <div class="scrub-head"><label for="scrub">Plan across cities</label><span class="num" id="scrubText">Now</span><button class="link" id="scrubReset" hidden>Now</button></div>
       <input type="range" id="scrub" min="-48" max="48" step="1" value="0" aria-describedby="scrubText">
     </div>
@@ -57,15 +57,15 @@
 
   <section id="alarms" hidden>
     <header><h1>Alarms</h1><span class="tools"><button class="link" id="alarmEdit">Edit</button><button class="tool" id="alarmNew" aria-label="Add alarm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></header>
-    <h2 class="sleep-h"><svg class="bed" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M6.5 11.5a1.5 1.5 0 1 0 0-.01"/></svg>Sleep | Wake Up</h2>
-    <div class="group"><div class="row" id="sleepRow"></div></div>
-    <h2>Sleep Sounds</h2>
-    <div class="group">
+    <h2 class="sleep-h" data-f="sleep"><svg class="bed" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M6.5 11.5a1.5 1.5 0 1 0 0-.01"/></svg>Sleep | Wake Up</h2>
+    <div class="group" data-f="sleep"><div class="row" id="sleepRow"></div></div>
+    <h2 data-f="sounds">Sleep Sounds</h2>
+    <div class="group" data-f="sounds">
       <label class="row"><span class="grow label">Sound</span><select id="nzKind"><option value="white">White Noise</option><option value="pink">Pink Noise</option><option value="brown">Brown Noise</option><option value="rain">Rain</option></select></label>
       <label class="row"><span class="grow label">Stop After</span><select id="nzFor"></select></label>
       <div class="row"><span class="grow meta" id="nzLeft"></span><button class="icon go" id="nzPlay">Play</button></div>
     </div>
-    <h2>Other</h2>
+    <h2 id="alarmOther">Other</h2>
     <div class="group" id="alarmList"></div>
     <p class="sub">Alarms ring while this page is open. Add it to your Home Screen to keep it handy.</p>
   </section>
@@ -100,16 +100,16 @@
     <div class="group" style="margin-top:var(--s3)">
       <label class="row"><span class="grow label">Label</span><input id="tmLabel" placeholder="Timer" maxlength="40"></label>
       <label class="row"><span class="grow label">When Timer Ends</span><select id="tmSound"></select></label>
-      <label class="row"><span class="grow label">Intervals</span><input type="checkbox" class="switch" id="tmIv"></label>
-      <label class="row iv" hidden><span class="grow label">Rest</span><select id="tmRest"></select></label>
-      <label class="row iv" hidden><span class="grow label">Rounds</span><select id="tmRounds"></select></label>
-      <label class="row"><span class="grow label">Speak</span><input type="checkbox" class="switch" id="tmSpeak"></label>
+      <label class="row" data-f="intervals"><span class="grow label">Intervals</span><input type="checkbox" class="switch" id="tmIv"></label>
+      <label class="row iv" data-f="intervals" hidden><span class="grow label">Rest</span><select id="tmRest"></select></label>
+      <label class="row iv" data-f="intervals" hidden><span class="grow label">Rounds</span><select id="tmRounds"></select></label>
+      <label class="row" data-f="speak"><span class="grow label">Speak</span><input type="checkbox" class="switch" id="tmSpeak"></label>
     </div>
     <div class="controls center"><button class="go" id="tmStart">Start</button></div>
     <div id="tmActiveWrap" hidden><h2>Running</h2><div class="group" id="tmActive"></div></div>
     <div id="tmPresetWrap" hidden><h2>Presets</h2><div class="group" id="tmPreset"></div></div>
-    <div id="tmRecentWrap" hidden><h2>Recents</h2><div class="group" id="tmRecent"></div></div>
-    <details class="fold" id="rtFold"><summary>Routines</summary>
+    <div id="tmRecentWrap" data-f="recents" hidden><h2>Recents</h2><div class="group" id="tmRecent"></div></div>
+    <details class="fold" id="rtFold" data-f="routines"><summary>Routines</summary>
     <div class="group" id="rtList" hidden></div>
     <div class="group">
       <label class="row"><span class="grow label">Name</span><input id="rtName" placeholder="Routine" maxlength="40"></label>
@@ -118,7 +118,7 @@
     </div>
     <p class="foot">Set a time and label above, then add it as a step.</p>
     </details>
-    <details class="fold" id="cdFold"><summary>Countdowns</summary>
+    <details class="fold" id="cdFold" data-f="countdowns"><summary>Countdowns</summary>
     <div class="group" id="cdList" hidden></div>
     <div class="group">
       <label class="row"><span class="grow label">Label</span><input id="cdLabel" placeholder="Countdown" maxlength="40"></label>
@@ -130,10 +130,10 @@
 </main>
 
 <nav aria-label="Sections">
-  <button data-tab="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></svg><span>World Clock</span></button>
+  <button data-tab="world" data-f="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></svg><span>World Clock</span></button>
   <button data-tab="alarms"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4h3M3.5 6 6.5 3M20.5 6l-3-3M7 20l-1.5 2M17 20l1.5 2"/></svg><span>Alarms</span></button>
-  <button data-tab="stopwatch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 14V9.5M10 2.5h4M12 2.5v4M18.5 6.5l1.5-1.5"/></svg><span>Stopwatch</span></button>
-  <button data-tab="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6"/><path d="M12 12 7.5 7.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>Timers</span></button>
+  <button data-tab="stopwatch" data-f="stopwatch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 14V9.5M10 2.5h4M12 2.5v4M18.5 6.5l1.5-1.5"/></svg><span>Stopwatch</span></button>
+  <button data-tab="timer" data-f="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6"/><path d="M12 12 7.5 7.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>Timers</span></button>
 </nav>
 
 <dialog id="alarmSheet" aria-labelledby="alarmSheetTitle">
@@ -222,7 +222,11 @@
       <div class="row"><div class="grow label">Version</div><div class="meta" id="ver"></div></div>
       <label class="row"><span class="grow label">Language</span><select id="langPick" class="meta"></select></label>
       <div class="row"><div class="grow label">Website</div><a class="meta" href="https://tocks.jaybulb.com/" target="_blank" rel="noopener">tocks.jaybulb.com</a></div>
+      <div class="row"><label class="grow" for="accentPick">Accent Color</label><button type="button" class="pill" id="accentReset">Reset</button><input type="color" id="accentPick"></div>
     </div>
+    <h2>Show</h2>
+    <div class="group" id="features"></div>
+    <p class="foot">Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.</p>
     <h2>Backup</h2>
     <div class="group">
       <div class="row"><div class="grow"><div class="label">Export</div><div class="meta">Alarms, cities and timers in one file</div></div><button type="button" class="pill" id="exportBtn">Export</button></div>

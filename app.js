@@ -71,6 +71,37 @@ $('langPick').innerHTML = Object.entries(LANG_NAMES).map(([k, n]) => `<option va
 $('langPick').onchange = () => { store.set('lang', $('langPick').value); location.reload(); };
 $('settingsOpen').onclick = () => $('settingsSheet').showModal();
 
+// Any colour as the accent; Reset goes back to the brand blue in tokens.css.
+function drawAccent() {
+  const hex = store.get('accent', null), t = tint(hex), root = document.documentElement;
+  root.classList.toggle('tinted', !!t);
+  if (t) for (const [k, v] of Object.entries(t)) root.style.setProperty(`--tint-${k}`, v);
+  $('accentPick').value = t ? hex : '#0a5fd6'; $('accentReset').hidden = !t;
+}
+$('accentPick').oninput = () => { store.set('accent', $('accentPick').value); drawAccent(); };
+$('accentReset').onclick = () => { store.set('accent', null); drawAccent(); };
+drawAccent();
+
+// Hide switches: everything marked data-f in app.html goes with its feature.
+const FEATURES = { world: 'World Clock', stopwatch: 'Stopwatch', timer: 'Timers', nightstand: 'Nightstand', plan: 'Plan across cities', sleep: 'Sleep | Wake Up', sounds: 'Sleep Sounds', check: 'Wake Up Check', intervals: 'Intervals', speak: 'Speak', recents: 'Recents', routines: 'Routines', countdowns: 'Countdowns' };
+$('features').innerHTML = Object.entries(FEATURES).map(([f, name]) => `<label class="row"><span class="grow label">${tr(name)}</span><input type="checkbox" class="switch" data-show="${f}"${hides(f) ? '' : ' checked'}></label>`).join('');
+function drawHidden() {
+  document.querySelectorAll('[data-f]').forEach(el => el.classList.toggle('gone', hides(el.dataset.f)));
+  $('alarmOther').hidden = hides('sleep') && hides('sounds');
+  $(hides('world') ? 'alarms' : 'world').querySelector('.tools').append($('settingsOpen'));   // Settings lives on World Clock; with that tab hidden, on Alarms
+}
+$('features').onchange = (e) => {
+  const f = e.target.dataset.show, off = !e.target.checked;
+  store.set('hidden', Object.keys(FEATURES).filter(k => k === f ? off : hides(k)));
+  // Nothing hidden keeps running: the sleep alarm goes off, noise stops, timers go quiet.
+  if (off && f === 'sleep') { sleep.on = false; store.set('sleep', sleep); drawAlarms(); }
+  if (off && f === 'sounds') nzStop();
+  if (off && f === 'speak') { store.set('tmSpeak', false); $('tmSpeak').checked = false; }
+  if (off && f === 'plan') { $('scrub').value = 0; drawZones(); }
+  drawHidden(); show(tabNow());
+};
+drawHidden();
+
 // Backup: export everything to one file, import it on another device.
 $('exportBtn').onclick = () => {
   const a = document.createElement('a');
@@ -83,6 +114,7 @@ $('importFile').onchange = async () => {
   const f = $('importFile').files[0]; $('importFile').value = ''; if (!f) return;
   try {
     const d = parseBackup(await f.text());
+    if (d.sleep && hides('sleep')) d.sleep.on = false;   // a hidden alarm must not ring
     Object.entries(d).forEach(([k, v]) => store.set(k, v));
     toast(tr('Restored {0} alarms and {1} cities', d.alarms?.length ?? 0, d.zones?.length ?? 0)); setTimeout(() => location.reload(), 900);
   } catch (err) { toast(err.message); }
@@ -100,7 +132,7 @@ addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(), tab = tabNow();
   if (k === 'n') { e.preventDefault(); tab === 'alarms' ? openAlarm(-1) : tab === 'world' ? $('citySearch').focus() : (show('timer'), $('tmH').focus()); }
   else if (k === 'e') (tab === 'alarms' ? $('alarmEdit') : $('worldEdit')).click();
-  else if (k === 's' && $('stand').hidden) openStand();
+  else if (k === 's' && $('stand').hidden && !hides('nightstand')) openStand();
   else if (e.key === ',') $('settingsSheet').showModal();
   else if (e.key === '?') $('keysSheet').showModal();
 });

@@ -26,7 +26,7 @@ function startTimer(dur, label, sound, iv) {
   saveTimers(); drawTimers(); askNotify();
 }
 $('tmStart').onclick = () => startTimer((+$('tmH').value * 3600 + +$('tmM').value * 60 + +$('tmS').value) * 1000, $('tmLabel').value.trim(), $('tmSound').value,
-  $('tmIv').checked ? { rest: +$('tmRest').value * 1000, rounds: +$('tmRounds').value } : null);
+  $('tmIv').checked && !hides('intervals') ? { rest: +$('tmRest').value * 1000, rounds: +$('tmRounds').value } : null);
 const timerMeta = (r) => esc(r.label || fmtDur(r.dur)) + (r.iv ? ` · ${tr('{0} rounds', r.iv.rounds)}` : '');
 const C = 2 * Math.PI * 24;
 function drawTimers() {

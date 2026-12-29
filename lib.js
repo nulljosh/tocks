@@ -1,5 +1,5 @@
 // Pure helpers: no DOM, no state. Loaded first by app.html, required by test/lib.test.js.
-const VERSION = '22.3.0';
+const VERSION = '22.4.0';
 // UI text in the reader's language: i18n.js fills I18N in the browser; node tests see English.
 const tr = (s, ...a) => ((typeof I18N === 'object' && I18N[s]) || s).replace(/\{(\d)\}/g, (_, i) => a[i]);
 // The chosen language's dates; undefined keeps the browser's own region (en-GB 24 hour, fr-CA) when it is the same language.
@@ -234,4 +234,12 @@ function handAngles(zone, at) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', hourCycle: 'h23', timeZone: zone }).formatToParts(at).map(x => [x.type, +x.value]));
   return { h: (p.hour % 12 + p.minute / 60) * 30, m: p.minute * 6 };
 }
-if (typeof module === 'object') module.exports = { VERSION, nextShift, dateSpan, spanText, subsolar, terminatorLat, nightPath, dayPath, findZone, countdown, tr, nextPhase, cueText, nextStep, stepText, lapsTable, handAngles, drift, dialPoint, pad, esc, toMin, repeatText, fireTimes, untilText, sunTimes, fmtTm, fmtDur, fmtSw, lapMarks, offsetLabel, splitAmPm, timeHTML, isDaytime, fadeGain, nextFireOf, dayWord, parseDuration, parseHash, makeBackup, parseBackup };
+// Any #rrggbb as the accent, with the text colour that reads on it, like Accent in Brand.swift. Null when it is not a colour.
+// Exactly the colour picked, unless the page would swallow it: near white on white, near black on black.
+function tint(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), l = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+  const mix = (to, by) => '#' + rgb.map(v => Math.round(v + (to - v) * by).toString(16).padStart(2, '0')).join('');
+  return { light: l > 0.85 ? mix(0, 0.4) : hex, dark: l < 0.15 ? mix(255, 0.6) : hex, ink: l > 0.55 ? '#000000' : '#ffffff', 'ink-dark': l > 0.55 || l < 0.15 ? '#000000' : '#ffffff' };
+}
+if (typeof module === 'object') module.exports = { VERSION, tint,nextShift, dateSpan, spanText, subsolar, terminatorLat, nightPath, dayPath, findZone, countdown, tr, nextPhase, cueText, nextStep, stepText, lapsTable, handAngles, drift, dialPoint, pad, esc, toMin, repeatText, fireTimes, untilText, sunTimes, fmtTm, fmtDur, fmtSw, lapMarks, offsetLabel, splitAmPm, timeHTML, isDaytime, fadeGain, nextFireOf, dayWord, parseDuration, parseHash, makeBackup, parseBackup };

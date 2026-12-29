@@ -194,4 +194,6 @@
   "Day": "Tag",
   "Night": "Nacht",
   "World map with day and night": "Weltkarte mit Tag und Nacht",
+  "Accent Color": "Akzentfarbe",
+  "Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.": "Schalte aus, was du nicht brauchst, und es verschwindet aus der App. Mit Schlaf wird auch dessen Wecker ausgeschaltet.",
 };
