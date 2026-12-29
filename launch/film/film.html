@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf-8><style>
+html,body{margin:0;background:#000;overflow:hidden}svg{position:absolute;inset:0}
+text{font-family:-apple-system,"SF Pro Display",system-ui;text-anchor:middle}</style>
+<svg id=s>
+<defs><clipPath id=disc><circle r=400 /></clipPath><filter id=sh x=-60% y=-60% width=220% height=220%><feGaussianBlur stdDeviation=9 /></filter>
+<filter id=b x=-50% y=-50% width=200% height=200%><feGaussianBlur stdDeviation=14 /></filter><filter id=drop x=-30% y=-30% width=160% height=160%><feGaussianBlur stdDeviation=34 /></filter>
+<linearGradient id=d x1=0 y1=0 x2=0 y2=1024 gradientUnits=userSpaceOnUse><stop offset=0 stop-color=#5CC3FF /><stop offset=1 stop-color=#1B8BFF /></linearGradient>
+<linearGradient id=n x1=0 y1=0 x2=0 y2=1024 gradientUnits=userSpaceOnUse><stop offset=0 stop-color=#0B1B4D /><stop offset=1 stop-color=#050B26 /></linearGradient>
+<clipPath id=tile><rect id=tr /></clipPath></defs>
+<rect id=bg width=1920 height=1920 />
+<g id=art><g clip-path=url(#disc)><g id=pics></g></g>
+<g id=hands stroke-linecap=round></g></g>
+<text id=card font-size=132 font-weight=600 fill=#fff letter-spacing=-2.5></text>
+<g id=icon><rect id=ish filter=url(#drop) /><g id=ig clip-path=url(#tile)><rect x=-2000 y=-2000 width=5024 height=5024 fill=url(#d) /><path d="M1396 -3024 L6000 -3024 L6000 4048 L-372 4048 Z" fill=url(#n) /><g id=iticks></g><g fill=#fff><circle cx=742 cy=300 r=7 /><circle cx=800 cy=640 r=8 /><circle cx=640 cy=760 r=6 /><circle cx=700 cy=560 r=5 /></g><g id=ihands stroke-linecap=round></g></g></g>
+<g id=name><text id=nm font-size=104 font-weight=600 fill=#1d1d1f letter-spacing=-2>Tocks</text><text id=url font-size=34 font-weight=400 fill=#6e6e73>tocks.jaybulb.com</text></g>
+</svg><script>
+const $=i=>document.getElementById(i),ease=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t)),io=t=>(t=Math.max(0,Math.min(1,t)),t<.5?16*t**5:1-(-2*t+2)**5/2)
+const W=__W__,H=__H__,CX=W/2,CY=H/2,R=__R__,V=H>W
+for(const [i,a] of Object.entries({s:{width:W,height:H,viewBox:`0 0 ${W} ${H}`},art:{transform:`translate(${CX} ${CY}) scale(${R/400})`},card:{x:CX,y:CY+42},nm:{x:CX,y:CY+(V?400:328)},url:{x:CX,y:CY+(V?474:394)}}))for(const k in a)$(i).setAttribute(k,a[k])
+const T0=10*3600+10*60   // the film's clock: 10:10:00 at the first frame, second hand straight up; 10:10:30 on the last chord, straight down, the hands of the icon
+const ang=t=>{const s=T0+t;return[s/120%360,s/10%360,s*6%360]}
+const ART=__ART__, DAY=new Set(__DAY__)
+const line=(a,l,w,c,o=0)=>`<line y1="${o}" y2="${-l}" stroke-width="${w}" stroke="${c}" transform="rotate(${a})"/>`
+// the app's own dial, to the pixel: hands 52 and 80 long on a face of 106
+function hands(t,k,day){const [h,m,s]=ang(t),ink=day?'#1d1d1f':'#fff',ac=day?'#0a5fd6':'#4da3ff',g=(c)=>line(h,52*k,7*k,c)+line(m,80*k,5*k,c)
+ return `<g filter="url(#sh)" opacity="${day?.28:.6}" transform="translate(0 10)">${g('#000')}</g>${g(ink)}${line(s,90*k,2*k,ac,16*k)}<circle r="${5*k}" fill="${ac}"/>`}
+const L=__TICKS__;$('iticks').innerHTML=L
+let pre='';for(const i of new Set(ART.map(a=>a[1])))pre+=`<image id="i${i}" href="art/${i}.jpg" x="-400" y="-400" width="800" height="800" visibility="hidden"/>`;$('pics').innerHTML=pre
+const CARDS=[[11,12,'No ads.'],[12,13,'No account.'],[13,14,'No internet.']]
+function draw(t){
+ let a=null;for(const x of ART)if(t>=x[0]-1e-6&&t<x[2]-1e-6)a=x
+ document.querySelectorAll('#pics image').forEach(e=>e.setAttribute('visibility',a&&e.id==='i'+a[1]?'visible':'hidden'))
+ const card=CARDS.find(c=>t>=c[0]-1e-6&&t<c[1]-1e-6), end=t>=24-1e-6
+ $('art').setAttribute('opacity',card||end?0:1)
+ if(!card&&!end)$('hands').innerHTML=t>=23.5-1e-6?big(t,.885):hands(t,400/106,a&&DAY.has(a[1]))
+ $('card').textContent=card?card[2]:'';if(card){const p=ease((t-card[0]+.03)/.22);$('card').setAttribute('opacity',p);$('card').setAttribute('transform',`translate(0 ${14*(1-p)})`)}
+ $('bg').setAttribute('fill',end?'#fff':'#000');$('icon').setAttribute('opacity',end?1:0);$('name').setAttribute('opacity',0)
+ if(end){const u=t-24,p=io((u-.7)/1.9),k0=.885*R/400,k=k0+((V?.56:.46)-k0)*p,cy=CY-130*p,hw=(2300*(1-p)+512*p),hh=((V?2600:1500)*(1-p)+512*p)
+  $('ig').setAttribute('transform',`translate(${CX-512*k} ${cy-512*k}) scale(${k})`)
+  for(const [q,v] of Object.entries({x:512-hw,y:512-hh,width:2*hw,height:2*hh,rx:230*Math.min(1,p*1.5)}))$('tr').setAttribute(q,v)
+  const S={x:CX-hw*k+14,y:cy-hh*k+34,width:2*hw*k-28,height:2*hh*k-28,rx:100,fill:'#0b2a66',opacity:.30*ease((p-.7)/.3)};for(const q in S)$('ish').setAttribute(q,S[q])
+  $('ihands').innerHTML=`<g transform="translate(512 512)">${big(t,1)}</g>`
+  const w=ease((u-2.5)/.7);$('name').setAttribute('opacity',w);$('name').setAttribute('transform',`translate(0 ${16*(1-w)})`);$('url').setAttribute('opacity',ease((u-3.3)/.7))}
+}
+// the icon's hands
+function big(t,k){const [h,m,s]=ang(t),g=c=>line(h,250*k,60*k,c)+line(m,345*k,44*k,c)
+ return `<g opacity=".38" filter="url(#b)" transform="translate(0 ${20*k})">${g('#001')}</g>${g('#fff')}${line(s,300*k,16*k,'#FF5A36',90*k)}<circle r="${40*k}" fill="#FF5A36"/><circle r="${14*k}" fill="#fff"/>`}
+window.ready=Promise.all([...document.querySelectorAll('image')].map(e=>{const i=new Image();i.src=e.getAttribute('href');return i.decode()}));draw(0)
+</script>
