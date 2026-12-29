@@ -15,7 +15,7 @@ env:
 jobs:
   store:
     runs-on: macos-26-intel   # Apple chip Macs queue for an hour or more
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -50,20 +50,29 @@ jobs:
           build iOS "$IOS"; build macOS "$MAC"; ls -laR "$OUT"
       - uses: actions/upload-artifact@v4
         with: { name: store, path: out }
-      # The App Store wants watch screenshots once the app carries a watch app, and this is the only look at it.
-      - name: Watch pictures
+      # The App Store's pictures come from the real app, and this is the only look at the watch app.
+      - name: Pictures and city sync
         run: |
           export DEVELOPER_DIR=$(ls -d /Applications/Xcode_2*.app | grep -vi beta | sort -V | tail -1)
-          D=$(xcrun simctl list devices available | grep -m1 "Apple Watch Ultra" | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b > /dev/null
-          cd apple
-          xcodebuild build -quiet -project Tocks.xcodeproj -target TocksWatch -sdk watchsimulator -configuration Debug SYMROOT="$RUNNER_TEMP/w" CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)"
-          xcrun simctl install "$D" "$RUNNER_TEMP/w/Debug-watchsimulator/Tocks.app"
-          mkdir -p "$RUNNER_TEMP/watch"
-          for i in 0 1 2 3; do
-            xcrun simctl launch --terminate-running-process "$D" com.nulljosh.clock.watchkitapp -demo -wpage $i
-            sleep 20
-            xcrun simctl io "$D" screenshot "$RUNNER_TEMP/watch/$i.png"
-          done
-      - uses: actions/upload-artifact@v4
-        with: { name: watch, path: "${{ runner.temp }}/watch" }
+          xcodebuild build -quiet -project apple/Tocks.xcodeproj -scheme Tocks-iOS -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Tocks.app"
+          pick() { xcrun simctl list devices available | grep -m1 "$1" | grep -oE "[0-9A-F-]{36}"; }
+          P=$(pick "iPhone 17 Pro Max"); W=$(pick "Apple Watch Ultra")
+          xcrun simctl pair "$W" "$P" || xcrun simctl list pairs
+          for d in "$P" "$W"; do xcrun simctl boot "$d"; xcrun simctl bootstatus "$d" -b > /dev/null; done
+          xcrun simctl install "$P" "$APP"; xcrun simctl install "$W" "$APP/Watch/Tocks.app"
+          S="$RUNNER_TEMP/shots"; mkdir -p "$S"
+          phone() { xcrun simctl launch --terminate-running-process "$P" com.nulljosh.clock -demo -tab "$1"; sleep 15; xcrun simctl io "$P" screenshot "$S/$2.png"; }
+          watch() { xcrun simctl launch --terminate-running-process "$W" com.nulljosh.clock.watchkitapp "$@"; }
+          for i in 0 1 2 3; do watch -demo -wpage $i; sleep 20; xcrun simctl io "$W" screenshot "$S/watch-$i.png"; done
+          xcrun simctl status_bar "$P" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          phone world phone-1-world; phone alarms phone-2-alarms; phone timers phone-3-timers; phone stopwatch phone-4-stopwatch
+          xcrun simctl ui "$P" appearance dark; phone world phone-5-dark
+          # The phone's four demo cities have to arrive on the watch, which starts with three.
+          watch -wpage 0; sleep 45
+          xcrun simctl io "$W" screenshot "$S/watch-synced.png"
+          F=$(find "$(xcrun simctl get_app_container "$W" com.nulljosh.clock.watchkitapp data)" -name 'group.com.nulljosh.clock.plist' | head -1)
+          plutil -extract zones raw -o - "$F" | base64 -d | tee "$S/watch-zones.json"; grep -q Sydney "$S/watch-zones.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: "${{ runner.temp }}/shots", if-no-files-found: ignore }
