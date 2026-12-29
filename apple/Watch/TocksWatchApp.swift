@@ -8,6 +8,8 @@ import UserNotifications
 struct TocksWatchApp: App {
     @State private var store = Store()
     @AppStorage("wpage") private var page = 0   // -wpage 1 on launch picks a page, for screenshots
+    private let ring = Ring()
+    init() { UNUserNotificationCenter.current().delegate = ring }
     var body: some Scene {
         WindowGroup {
             TabView(selection: $page) {
@@ -21,6 +23,11 @@ struct TocksWatchApp: App {
             .tint(.tocks)
         }
     }
+}
+
+/// watchOS drops a notification while its app is in front, so a timer watched to zero stayed silent.
+final class Ring: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .sound] }
 }
 
 struct WatchWorld: View {
