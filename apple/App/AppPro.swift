@@ -64,7 +64,7 @@ final class ProStore: ObservableObject {
 
     func refresh() async {
         guard Self.canSell else { return }
-        if !isEarly, case .verified(let app)? = try? await AppTransaction.shared, app.environment == .production,
+        if !isEarly, !ProcessInfo.processInfo.arguments.contains("-demo"), case .verified(let app)? = try? await AppTransaction.shared, app.environment == .production,
            plan.hadItBefore(app.originalAppVersion) {
             UserDefaults.standard.set(true, forKey: Self.earlyKey) // kept, so being offline later can't lock it
             isEarly = true

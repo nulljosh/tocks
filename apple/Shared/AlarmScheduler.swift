@@ -36,6 +36,7 @@ final class AlarmScheduler {
 
     func sync(_ store: Store) async {
         retire(store)
+        if Store.demo { return }   // pictures: no permission prompt over the screen
         #if os(iOS)
         let m = AlarmManager.shared
         if m.authorizationState == .notDetermined { _ = try? await m.requestAuthorization() }
@@ -91,6 +92,7 @@ final class AlarmScheduler {
     /// iPhone: each running timer is an AlarmKit countdown, shown as a Live Activity and rung like an alarm.
     /// Elsewhere it ends as a notification. ponytail: a pause cancels the countdown and resume schedules what is left.
     func syncTimers(_ store: Store) async {
+        if Store.demo { return }
         #if os(iOS)
         let m = AlarmManager.shared
         guard m.authorizationState == .authorized else { return }

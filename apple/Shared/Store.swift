@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 
 // App state, saved as JSON in the shared app group so widgets and the watch read the same data.
 // Keys and shapes match the web app's localStorage, which is also the backup format.
@@ -61,6 +62,8 @@ final class Store {
 
     private func save<T: Encodable>(_ k: String, _ v: T) {
         if let d = try? JSONEncoder.clock.encode(v) { defaults.set(d, forKey: k) }
+        // Widgets and watch faces show these; without a nudge they catch up only on their hourly reload.
+        if ["zones", "alarms", "sleep"].contains(k), !Store.demo { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     /// Soonest of the alarms, the wake up time and nothing else, with its label.
