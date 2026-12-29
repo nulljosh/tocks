@@ -65,10 +65,12 @@
   }
   function stop() {
     clearInterval(tick); end = rang = beeps = 0;
+    if (navigator.audioSession) navigator.audioSession.type = 'auto';
     out.textContent = '00:00'; say.textContent = idle; draw();
   }
   function start(min) {
     stop();
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';   // or the iPhone silent switch mutes the beep
     var Audio = window.AudioContext || window.webkitAudioContext;
     if (Audio) { ac = ac || new Audio(); ac.resume(); }   // made inside the tap, so it may sound later
     end = Date.now() + min * 60000;
