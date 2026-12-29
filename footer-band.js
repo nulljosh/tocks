@@ -7,7 +7,7 @@
   if (!canvas) return;
 
   var mark = new Image(), tints = {};
-  mark.src = 'mark.svg';
+  mark.src = 'mark.svg?v=3';
 
   // Each glyph is drawn white on a 100 unit square.
   var GLYPHS = [

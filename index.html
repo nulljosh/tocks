@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>document.documentElement.classList.add('js')</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Tocks. World clocks, alarms and timers.</title>
@@ -9,143 +8,115 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://tocks.jaybulb.com/">
-<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png?v=2" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=3" sizes="32x32">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tocks">
 <meta property="og:title" content="Tocks. World clocks, alarms and timers.">
 <meta property="og:description" content="World clocks, alarms, a stopwatch and timers in one page. Works offline.">
 <meta property="og:url" content="https://tocks.jaybulb.com/">
-<meta property="og:image" content="https://tocks.jaybulb.com/og.png">
+<meta property="og:image" content="https://tocks.jaybulb.com/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<meta name="apple-itunes-app" content="app-id=6826916379">
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="landing.css">
-<link rel="stylesheet" href="hero.css?v=3">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-
-<header class="nav" aria-label="Site">
-  <nav class="nav-links" aria-label="Main">
-    <a href="#features">Features</a>
-    <a href="#get">Get it</a>
-  </nav>
-  <a class="nav-brand" href="#top" aria-label="Tocks home"><img src="icon.svg" alt="" width="28" height="28"><span>Tocks</span></a>
-  <div class="nav-end">
-    <a class="btn btn-solid" href="app">Open Tocks</a>
+<nav class="bar" aria-label="Main">
+  <a class="brand" href="#top"><img src="icon.svg?v=3" alt="" width="24" height="24">Tocks</a>
+  <a class="link" href="#film">Trailer</a>
+  <a class="link" href="#features">Features</a>
+  <a class="link" href="#faq">FAQ</a>
+  <a class="get" href="https://apps.apple.com/app/id6826916379">Get the app</a>
+</nav>
+<main id="top">
+<header class="hero">
+  <svg class="dial" viewBox="0 0 800 800" aria-hidden="true"><line class="b" x1="400.0" y1="70.0" x2="400.0" y2="12.0"/><line x1="438.3" y1="36.0" x2="440.6" y2="14.1"/><line x1="476.1" y1="42.0" x2="480.7" y2="20.5"/><line x1="513.1" y1="51.9" x2="519.9" y2="31.0"/><line x1="548.9" y1="65.6" x2="557.8" y2="45.5"/><line class="b" x1="565.0" y1="114.2" x2="594.0" y2="64.0"/><line x1="615.1" y1="103.9" x2="628.1" y2="86.1"/><line x1="644.9" y1="128.0" x2="659.6" y2="111.7"/><line x1="672.0" y1="155.1" x2="688.3" y2="140.4"/><line x1="696.1" y1="184.9" x2="713.9" y2="171.9"/><line class="b" x1="685.8" y1="235.0" x2="736.0" y2="206.0"/><line x1="734.4" y1="251.1" x2="754.5" y2="242.2"/><line x1="748.1" y1="286.9" x2="769.0" y2="280.1"/><line x1="758.0" y1="323.9" x2="779.5" y2="319.3"/><line x1="764.0" y1="361.7" x2="785.9" y2="359.4"/><line class="b" x1="730.0" y1="400.0" x2="788.0" y2="400.0"/><line x1="764.0" y1="438.3" x2="785.9" y2="440.6"/><line x1="758.0" y1="476.1" x2="779.5" y2="480.7"/><line x1="748.1" y1="513.1" x2="769.0" y2="519.9"/><line x1="734.4" y1="548.9" x2="754.5" y2="557.8"/><line class="b" x1="685.8" y1="565.0" x2="736.0" y2="594.0"/><line x1="696.1" y1="615.1" x2="713.9" y2="628.1"/><line x1="672.0" y1="644.9" x2="688.3" y2="659.6"/><line x1="644.9" y1="672.0" x2="659.6" y2="688.3"/><line x1="615.1" y1="696.1" x2="628.1" y2="713.9"/><line class="b" x1="565.0" y1="685.8" x2="594.0" y2="736.0"/><line x1="548.9" y1="734.4" x2="557.8" y2="754.5"/><line x1="513.1" y1="748.1" x2="519.9" y2="769.0"/><line x1="476.1" y1="758.0" x2="480.7" y2="779.5"/><line x1="438.3" y1="764.0" x2="440.6" y2="785.9"/><line class="b" x1="400.0" y1="730.0" x2="400.0" y2="788.0"/><line x1="361.7" y1="764.0" x2="359.4" y2="785.9"/><line x1="323.9" y1="758.0" x2="319.3" y2="779.5"/><line x1="286.9" y1="748.1" x2="280.1" y2="769.0"/><line x1="251.1" y1="734.4" x2="242.2" y2="754.5"/><line class="b" x1="235.0" y1="685.8" x2="206.0" y2="736.0"/><line x1="184.9" y1="696.1" x2="171.9" y2="713.9"/><line x1="155.1" y1="672.0" x2="140.4" y2="688.3"/><line x1="128.0" y1="644.9" x2="111.7" y2="659.6"/><line x1="103.9" y1="615.1" x2="86.1" y2="628.1"/><line class="b" x1="114.2" y1="565.0" x2="64.0" y2="594.0"/><line x1="65.6" y1="548.9" x2="45.5" y2="557.8"/><line x1="51.9" y1="513.1" x2="31.0" y2="519.9"/><line x1="42.0" y1="476.1" x2="20.5" y2="480.7"/><line x1="36.0" y1="438.3" x2="14.1" y2="440.6"/><line class="b" x1="70.0" y1="400.0" x2="12.0" y2="400.0"/><line x1="36.0" y1="361.7" x2="14.1" y2="359.4"/><line x1="42.0" y1="323.9" x2="20.5" y2="319.3"/><line x1="51.9" y1="286.9" x2="31.0" y2="280.1"/><line x1="65.6" y1="251.1" x2="45.5" y2="242.2"/><line class="b" x1="114.2" y1="235.0" x2="64.0" y2="206.0"/><line x1="103.9" y1="184.9" x2="86.1" y2="171.9"/><line x1="128.0" y1="155.1" x2="111.7" y2="140.4"/><line x1="155.1" y1="128.0" x2="140.4" y2="111.7"/><line x1="184.9" y1="103.9" x2="171.9" y2="86.1"/><line class="b" x1="235.0" y1="114.2" x2="206.0" y2="64.0"/><line x1="251.1" y1="65.6" x2="242.2" y2="45.5"/><line x1="286.9" y1="51.9" x2="280.1" y2="31.0"/><line x1="323.9" y1="42.0" x2="319.3" y2="20.5"/><line x1="361.7" y1="36.0" x2="359.4" y2="14.1"/></svg>
+  <div class="wrap hero-grid">
+    <div>
+      <h1>On time,<span>day and night.</span></h1>
+      <p class="lead">World clocks, alarms, a stopwatch and timers in one place. Free, with no account, and it works offline.</p>
+      <div class="cta">
+        <a class="pill solid" href="app">Open Tocks</a>
+        <a class="pill glass" href="https://apps.apple.com/app/id6826916379">Download on the App Store</a>
+      </div>
+    </div>
+    <div class="window">
+      <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Tocks</span></div>
+      <iframe src="app" title="Tocks, the clock app, running here"></iframe>
+    </div>
   </div>
 </header>
 
-<!-- Art drawn for this page by scripts/gen_art.py and dithered to halftone. Nothing borrowed. -->
-<main id="top">
-<section class="hero">
-  <div class="hero-bg" aria-hidden="true" inert><svg id="dial" viewBox="0 0 1000 1000"></svg></div>
-  <div class="wrap center hero-copy">
-    <p class="label">A clock for any browser</p>
-    <h1>On time</h1>
-    <p class="lead">World clocks, alarms, a stopwatch and timers in one page. It works offline and installs like an app.</p>
-    <div class="cta">
-      <a class="btn btn-solid" href="app">Open Tocks</a>
-      <a class="btn btn-ghost" href="#features">See what it does</a>
-    </div>
-    <p class="fine">iPhone, Mac, Android and any browser. Free. No account.</p>
+<section class="sec night" id="film">
+  <div class="wrap">
+    <h2>One clock, 21 museum pieces.</h2>
+    <p class="intro">Thirty one seconds. Turn the sound on.</p>
+    <video controls playsinline preload="none" poster="film/poster.jpg" width="1280" height="720" aria-label="The Tocks trailer"><source src="film/trailer.mp4" type="video/mp4"></video>
   </div>
-
 </section>
 
-<section class="band" id="features">
-  <div class="band-head">
-    <div class="art band-art" data-speed=".25" style="--img: url(art/band.png)" aria-hidden="true"></div>
-    <div class="band-copy reveal">
-      <p class="label">Everything that tells time</p>
-      <h2>One page, every clock</h2>
-      <p>The clock you reach for ten times a day, without the ads, the account or the app store.</p>
+<section class="sec alt" id="features">
+  <div class="wrap">
+    <h2>Every clock you reach for.</h2>
+    <p class="intro">The real app, playing by itself.</p>
+    <div class="phones">
+      <article><div class="phone"><iframe src="app?demo=world" title="World clocks demo" tabindex="-1" loading="lazy"></iframe></div><h3>World clocks</h3><p>See each city's time and daylight, then slide to find an hour that suits everyone.</p></article>
+      <article><div class="phone"><iframe src="app?demo=alarms" title="Alarms demo" tabindex="-1" loading="lazy"></iframe></div><h3>Alarms and bedtime</h3><p>Repeat on the days you pick and wake to a sound that fades in.</p></article>
+      <article><div class="phone"><iframe src="app?demo=stopwatch" title="Stopwatch demo" tabindex="-1" loading="lazy"></iframe></div><h3>Stopwatch and timers</h3><p>Laps you can copy, and as many timers as you need.</p></article>
     </div>
-  </div>
-  <div class="frows">
-    <article class="frow reveal"><div class="art live" data-speed=".2" style="--img: url(art/world.png)"><iframe class="demo-app" src="app?demo=world" title="Tocks World Clock, playing by itself" tabindex="-1" loading="lazy"></iframe></div><div><p class="label">World clocks</p><h3>Every city you care about</h3><p>Add a city and see its time, whether the sun is up there, and how far ahead it is. Slide the planner to find an hour that suits everyone.</p></div></article>
-    <article class="frow reveal"><div class="art live" data-speed=".2" style="--img: url(art/alarm.png)"><iframe class="demo-app" src="app?demo=alarms" title="Tocks Alarms, playing by itself" tabindex="-1" loading="lazy"></iframe></div><div><p class="label">Alarms</p><h3>Alarms and a bedtime</h3><p>Repeat on the days you pick, skip one when you sleep in, and wake to a sound that fades in. Set a bedtime and Tocks counts your sleep.</p></div></article>
-    <article class="frow reveal"><div class="art live" data-speed=".2" style="--img: url(art/timer.png)"><iframe class="demo-app" src="app?demo=stopwatch" title="Tocks Stopwatch, playing by itself" tabindex="-1" loading="lazy"></iframe></div><div><p class="label">Stopwatch and timers</p><h3>Run as many as you need</h3><p>A stopwatch with laps. Timers that run side by side and remember the ones you use most.</p></div></article>
-  </div>
-  <div class="cells">
-    <article class="cell reveal"><p class="label">Nightstand</p><h3>A bedside clock</h3><p>Digits, a dial or a sun that tracks the day. It dims, turns red at night and shifts a little so the screen never burns in.</p></article>
-    <article class="cell reveal"><p class="label">Timers</p><h3>Timers that do more</h3><p>Pin the ones you use. Run work and rest rounds with a sound for each. Copy your laps into a spreadsheet.</p></article>
-    <article class="cell reveal"><p class="label">Languages</p><h3>Twelve languages</h3><p>English, French, Spanish, German, Japanese, Chinese, Portuguese, Korean, Italian, Dutch, Arabic and Hindi, right to left included.</p></article>
-    <article class="cell reveal"><p class="label">Embed</p><h3>A clock for your page</h3><p>One iframe, no script. A live clock for any city, or a countdown to any date.</p><iframe class="embed" src="embed?city=Tokyo" title="A Tocks clock for Tokyo, embedded" loading="lazy"></iframe></article>
-    <article class="cell reveal"><p class="label">Offline</p><h3>Works without a signal</h3><p>It loads once and runs from your device after that.</p></article>
-    <article class="cell reveal"><p class="label">Private</p><h3>No account, no tracking</h3><p>Your alarms and cities stay on your device.</p></article>
+    <div class="cards">
+      <article class="card"><h3>Nightstand</h3><p>A bedside clock that dims and turns red at night.</p></article>
+      <article class="card"><h3>Twelve languages</h3><p>Right to left included.</p></article>
+      <article class="card"><h3>Private</h3><p>Your alarms and cities stay on your device.</p></article>
+      <article class="card"><h3>A clock for your page</h3><p>One iframe, no script.</p><iframe class="embed" src="embed?city=Tokyo" title="A Tocks clock for Tokyo, embedded" loading="lazy"></iframe></article>
+    </div>
   </div>
 </section>
 
 <section class="sec" id="get">
-  <div class="wrap center">
-    <i class="mark reveal" aria-hidden="true"></i>
-    <p class="label reveal">Get it</p>
-    <h2 class="reveal">Keep it on your home screen</h2>
-    <p class="body reveal">Open Tocks in any browser, then add it to your home screen or dock. It opens like an app.</p>
-    <div class="prods">
-      <article class="prod reveal">
-        <div class="art prod-art" data-speed=".1" style="--img: url(art/card-stopwatch.png)" aria-hidden="true"></div>
-        <p class="label">iPhone and iPad</p><h3>Add to Home Screen</h3><p>Share, then Add to Home Screen. It runs full screen.</p><a href="app">Open Tocks &rarr;</a>
-      </article>
-      <article class="prod reveal">
-        <div class="art prod-art" data-speed=".1" style="--img: url(art/card-pendulum.png)" aria-hidden="true"></div>
-        <p class="label">Mac</p><h3>Add to Dock</h3><p>In Safari, File, then Add to Dock. In Chrome, Install Tocks.</p><a href="app">Open Tocks &rarr;</a>
-      </article>
-      <article class="prod reveal">
-        <div class="art prod-art" data-speed=".1" style="--img: url(art/card-night.png)" aria-hidden="true"></div>
-        <p class="label">Anywhere</p><h3>Android, Windows, Linux</h3><p>Any current browser. Install it from the address bar.</p><a href="app">Open Tocks &rarr;</a>
-      </article>
+  <div class="wrap">
+    <h2>Keep it close.</h2>
+    <div class="cards three">
+      <article class="card"><h3>iPhone and Mac</h3><p>The native app, from the App Store.</p><a class="pill blue" href="https://apps.apple.com/app/id6826916379">Get the app</a></article>
+      <article class="card"><h3>Any browser</h3><p>Add it to your home screen or dock. It opens like an app.</p><a class="pill blue" href="app">Open Tocks</a></article>
+      <article class="card"><h3>Linux</h3><p>A Flatpak and a .deb, built from the source.</p><a class="pill blue" href="https://github.com/nulljosh/tocks#linux">How to build</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="faq">
+  <div class="wrap">
+    <h2>Questions.</h2>
+    <div class="faq">
+<details><summary>What is Tocks?</summary><p>A clock that does what the iPhone clock does: world clocks, alarms, sleep, a stopwatch, timers and a nightstand mode.</p></details>
+<details><summary>Do I need an account?</summary><p>No. Your alarms, cities and timers stay on your device.</p></details>
+<details><summary>Does it work offline?</summary><p>Yes. It loads once and runs from your device after that.</p></details>
+<details><summary>Will alarms ring when it is closed?</summary><p>In the iPhone app, yes, even on silent. On the web the page has to stay open.</p></details>
+<details><summary>Is it free?</summary><p>Yes. The web version and the download are free.</p></details>
     </div>
   </div>
 </section>
 </main>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Tocks?", "acceptedAnswer": {"@type": "Answer", "text": "A clock that does what the iPhone clock does: world clocks, alarms, sleep, a stopwatch, timers and a nightstand mode."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your alarms, cities and timers stay on your device."}}, {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It loads once and runs from your device after that."}}, {"@type": "Question", "name": "Will alarms ring when it is closed?", "acceptedAnswer": {"@type": "Answer", "text": "In the iPhone app, yes, even on silent. On the web the page has to stay open."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The web version and the download are free."}}]}</script>
 
-<footer class="foot">
-  <div class="foot-top">
-    <div class="foot-brand"><img src="icon.svg" alt="" width="40" height="40"><b>Tocks</b><p>World clocks, alarms and timers.</p></div>
-    <nav class="foot-cols" aria-label="Footer">
-      <div><p class="label">Tocks</p><a href="app">Open Tocks</a><a href="#features">Features</a><a href="#get">Install</a></div>
-      <div><p class="label">Source</p><a href="https://github.com/nulljosh/tocks">GitHub</a><a href="https://github.com/nulljosh/tocks/blob/main/brand/BRAND.md">Brand kit</a></div>
-      <div><p class="label">More</p><a href="mailto:info@jaybulb.com?subject=Tocks">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
-    </nav>
-  </div>
-  <div class="word-band" aria-hidden="true"><canvas class="word-canvas"></canvas>
-  <div class="glyphs">
-    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22"/><ellipse cx="32" cy="32" rx="9" ry="22"/><path d="M10 32h44M14 20h36M14 44h36"/></svg>
-    <svg viewBox="0 0 64 64"><path d="M16 46V30a16 16 0 0 1 32 0v16l5 6H11z"/><path d="M28 56a4 4 0 0 0 8 0"/></svg>
-    <svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="20"/><path d="M28 8h8M32 8v8M32 36l9-9"/></svg>
-    <svg viewBox="0 0 64 64"><path d="M16 8h32M16 56h32M18 8c0 14 14 16 14 24S18 42 18 56M46 8c0 14-14 16-14 24s14 10 14 24"/></svg>
-    <svg viewBox="0 0 64 64"><path d="M44 40A20 20 0 1 1 26 12a16 16 0 0 0 18 28z"/></svg>
-    <svg viewBox="0 0 1024 1024" class="glyph-mark"><path d="M512 242 A270 270 0 1 1 278 377" /><path d="M512 512 L372 431"/><circle cx="512" cy="512" r="56" stroke="none"/></svg>
-  </div>
-  </div>
-  <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT License &middot; <a href="privacy">Privacy</a> &middot; <a href="support">Support</a></p>
+<footer>
+  <svg class="edge" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40C200 80 460 84 700 46S1180 0 1440 30V96H0Z" fill="#5cc3ff"/>
+    <path d="M0 62C240 80 520 96 820 66S1240 30 1440 52V96H0Z" fill="#1b8bff"/>
+    <path d="M0 84C300 88 600 100 900 82S1300 66 1440 74V96H0Z" fill="#0b1b4d"/>
+  </svg>
+  <div class="foot-story"><img src="icon.svg?v=3" alt="" width="72" height="72" loading="lazy"><div><h2>Be on time.</h2><p>A clock for iPhone, Mac and any browser.</p></div></div>
+  <nav class="foot-cols" aria-label="Footer">
+    <div><p>Tocks</p><a href="app">Open Tocks</a><a href="#film">Trailer</a><a href="https://apps.apple.com/app/id6826916379">App Store</a><a href="support">Support</a></div>
+    <div><p>Source</p><a href="https://github.com/nulljosh/tocks">GitHub</a><a href="https://github.com/nulljosh/tocks/blob/main/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/tocks/blob/main/brand/BRAND.md">Brand kit</a></div>
+    <div><p>More</p><a href="mailto:info@jaybulb.com?subject=Tocks">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
+  </nav>
+  <div class="word-band" aria-hidden="true"><canvas></canvas></div>
+  <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT License &middot; <a href="privacy">Privacy</a></p>
 </footer>
-
-<script>
-// fade sections in as they scroll into view
-(function () {
-  var els = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
-  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
-  els.forEach(function (e) { io.observe(e); });
-})();
-// header turns solid once you scroll; art drifts slower than the page (parallax); demo apps scale to their box
-(function () {
-  var nav = document.querySelector('.nav'), layers = [].slice.call(document.querySelectorAll('[data-speed]')), still = matchMedia('(prefers-reduced-motion: reduce)'), queued = false;
-  function paint() {
-    queued = false; nav.classList.toggle('solid', scrollY > 8);
-    if (still.matches) return;
-    layers.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; el.style.setProperty('--py', ((r.top + r.height / 2 - innerHeight / 2) * -el.dataset.speed).toFixed(1) + 'px'); });
-  }
-  function fit() { document.querySelectorAll('.art.live').forEach(function (a) { a.style.setProperty('--k', Math.min(a.clientHeight * .9 / 760, a.clientWidth * .8 / 390).toFixed(3)); }); paint(); }
-  addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
-  addEventListener('resize', fit); fit();
-})();
-</script>
-<script src="footer-band.js" defer></script>
-<script src="hero.js?v=3" defer></script>
+<script src="footer-band.js?v=3" defer></script>
 </body>
 </html>

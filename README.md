@@ -6,10 +6,6 @@ A clock that does what the iPhone clock does, in a browser tab. Formerly Horula,
 
 World clocks, alarms, a bedtime schedule, a stopwatch, timers and a nightstand mode, in twelve languages. Native on iPhone and Mac too. It loads once, works offline and installs to your home screen or dock. No account, no tracking, one small page.
 
-**[tocks.jaybulb.com →](https://tocks.jaybulb.com)** · **[Open the app →](https://tocks.jaybulb.com/app)**
-
-<img src="docs/screenshots/web-light.png" width="280" alt="World Clock in light mode"> <img src="docs/screenshots/web-dark.png" width="280" alt="World Clock in dark mode">
-
 ## Features
 
 - **World clocks.** Add a city by name, see if the sun is up there, and slide time to plan across cities. Wide windows show a grid of dials.
@@ -36,7 +32,7 @@ Add `&face=digital` to drop the dial, `&theme=dark` or `&theme=light` to pin a t
 
 ```
 python3 -m http.server 8000     # then open localhost:8000
-./deploy.sh                      # Cloudflare Worker at tocks.jaybulb.com; a push deploys nothing
+./deploy.sh                      # Cloudflare Worker; a push deploys nothing
 ```
 
 No build step and no dependencies. State lives in `localStorage` on the device.
