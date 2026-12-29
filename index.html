@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="home.css?v=5">
+<link rel="stylesheet" href="home.css?v=6">
 </head>
 <body>
 <nav class="bar" aria-label="Main">
@@ -34,7 +34,7 @@
 <header class="hero">
   <h1>Tocks</h1>
   <p class="hero-line">On time, day and night.</p>
-  <p class="hero-sub">Clocks, alarms and timers. Free and offline.</p>
+  <p class="hero-sub">Clocks, alarms and timers. Works offline.</p>
   <p class="hero-cta"><a class="pill blue" href="app">Open Tocks</a><a class="hero-link" href="https://apps.apple.com/app/id6826916379">Get the app &rsaquo;</a></p>
   <div class="window"><div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Tocks</span></div><iframe src="app" title="Tocks, the clock app, running here"></iframe></div>
 </header>
@@ -68,7 +68,6 @@
       <div><dt>Privacy</dt><dd>Everything stays on your device.</dd></div>
       <div><dt>Nightstand</dt><dd>Dims and turns red.</dd></div>
       <div><dt>Embed</dt><dd>One iframe.<iframe class="embed" src="embed?city=Tokyo" title="A Tocks clock for Tokyo, embedded" loading="lazy"></iframe></dd></div>
-      <div><dt>Price</dt><dd>Free.</dd></div>
     </dl>
 </div></section>
 <section class="sec alt" id="faq">
@@ -79,15 +78,20 @@
 <details><summary>Do I need an account?</summary><p>No. Everything stays on your device.</p></details>
 <details><summary>Does it work offline?</summary><p>Yes, after one load.</p></details>
 <details><summary>Will alarms ring when it is closed?</summary><p>In the iPhone app, yes, even on silent. On the web, keep the page open.</p></details>
-<details><summary>Is it free?</summary><p>Yes, the web and the download.</p></details>
     </div>
   </div>
 </section>
 </main>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Tocks?", "acceptedAnswer": {"@type": "Answer", "text": "The iPhone clock, in any browser."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything stays on your device."}}, {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, after one load."}}, {"@type": "Question", "name": "Will alarms ring when it is closed?", "acceptedAnswer": {"@type": "Answer", "text": "In the iPhone app, yes, even on silent. On the web, keep the page open."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the web and the download."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Tocks?", "acceptedAnswer": {"@type": "Answer", "text": "The iPhone clock, in any browser."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything stays on your device."}}, {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, after one load."}}, {"@type": "Question", "name": "Will alarms ring when it is closed?", "acceptedAnswer": {"@type": "Answer", "text": "In the iPhone app, yes, even on silent. On the web, keep the page open."}}]}</script>
 
 <footer>
-  <div class="foot-story"><img src="icon.svg?v=3" alt="" width="72" height="72" loading="lazy"><div><h2>Be on time.</h2><p>World clocks, alarms, sleep, stopwatch, timers, nightstand. Free.</p></div></div>
+  <div class="foot-story"><img src="icon.svg?v=3" alt="" width="72" height="72" loading="lazy"><div><h2>Be on time.</h2><p>World clocks, alarms, sleep, stopwatch, timers, nightstand.</p></div>
+    <div class="foot-timer">
+      <output id="footLeft" role="timer">00:00</output>
+      <button type="button" data-min="1">1 min</button><button type="button" data-min="5">5 min</button><button type="button" data-min="10">10 min</button><button type="button" data-min="0">Stop</button>
+      <p id="footSay" role="status">Set a timer, or tap the clock below.</p>
+    </div>
+  </div>
   <nav class="foot-cols" aria-label="Footer">
     <div><p>Tocks</p><a href="app">Open Tocks</a><a href="#film">Trailer</a><a href="support">Support</a></div>
     <div><p>Source</p><a href="https://github.com/nulljosh/tocks">GitHub</a><a href="https://github.com/nulljosh/tocks/blob/main/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/tocks/blob/main/brand/BRAND.md">Brand kit</a></div>
@@ -96,6 +100,7 @@
   <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT License &middot; <a href="privacy">Privacy</a></p>
   <div class="foot-scene" aria-hidden="true"><canvas></canvas></div>
 </footer>
-<script src="footer-scene.js?v=2" defer></script>
+<script src="lib.js" defer></script>
+<script src="footer-scene.js?v=3" defer></script>
 </body>
 </html>
