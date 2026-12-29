@@ -96,8 +96,8 @@ App Store screens of Alarmy, Rise, Sleep Cycle, MultiTimer, Timer+, World Clock 
 ## Ingested 2026-11-13
 
 ## Ingested 2026-12-13
-- [ ] (Note "Tocks") Landing page needs a redesign.
 - [ ] (Note "Tocks") The GitHub repo is a mess: file structure and so on. Tidy the root.
+- [ ] Footer timer beep on the landing page: probably muted by the iPhone silent switch. Try `navigator.audioSession.type = 'playback'` while a timer runs, and check it on a real phone (not heard yet).
 
 ## Native 6.1.0: Tocks Pro
 - [ ] Built: rain, ocean and brown noise, and more routines. Submit in its turn (one submission a week)

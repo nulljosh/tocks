@@ -44,5 +44,5 @@ A `/loop` ships `roadmap.md` one version at a time and extends it toward v100. E
 ## Brand
 - Blue accent `#0a5fd6`, gradient `#3d9bff` to `#0a5fd6`. Glyph is a sweep arc and one hand, source `Tocks.icon`, flat copy `icon.svg`. It was vermilion for an hour on 2026-10-25 and Joshua wanted blue, never orange or red.
 - Type is the system sans: SF, then Lato, then Helvetica. No bundled fonts (Joshua asked for this on 2026-10-25, replacing the earlier Inter faces). Tabular digits only on readouts that tick. Tokens in `tokens.css`, mirrored to `brand/tokens.css`. Doc in `brand/BRAND.md`.
-- Landing follows Bugle's: white page, thin rule down both edges, one blue band, halftone art from `scripts/gen_art.py` (drawn, nothing borrowed). Re-run `make_brand.py` and it overwrites `brand/BRAND.md` and `brand/tokens.css`, so restore both after.
+- Landing uses the Joshua Tree layout with `footer-scene.js` (the dot clock and footer timer). Re-run `make_brand.py` and it overwrites `brand/BRAND.md` and `brand/tokens.css`, so restore both after.
 - No emojis in UI, no em dashes in copy.
