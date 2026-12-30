@@ -20,6 +20,21 @@ settings:
     INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
 
 targets:
+  WatchTour:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [../watch-tour]
+    dependencies:
+      - target: TocksWatch
+    settings:
+      base:
+        SWIFT_VERSION: "5.9"
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaybulb.watchtour.tocks
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TocksWatch
+    scheme:
+      testTargets: [WatchTour]
   Tocks-iOS:
     type: application
     platform: iOS
