@@ -16,6 +16,9 @@ struct TocksApp: App {
                 .environment(alarms)
                 .tint(accent.color)
                 .task { if !Store.demo { await alarms.sync(store); await alarms.watch(store) } }
+                #if os(iOS)
+                .onChange(of: store.zones, initial: true) { WatchLink.shared.send(store.zones) }
+                #endif
         }
         #if os(macOS)
         .defaultSize(width: 440, height: 820)
