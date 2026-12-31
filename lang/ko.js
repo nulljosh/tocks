@@ -194,4 +194,6 @@
   "Day": "낮",
   "Night": "밤",
   "World map with day and night": "낮과 밤이 표시된 세계 지도",
+  "Accent Color": "강조 색상",
+  "Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.": "사용하지 않는 기능을 끄면 앱에서 사라집니다. 수면을 끄면 수면 알람도 꺼집니다.",
 };

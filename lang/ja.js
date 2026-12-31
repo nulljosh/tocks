@@ -194,4 +194,6 @@
   "Day": "昼",
   "Night": "夜",
   "World map with day and night": "昼と夜の世界地図",
+  "Accent Color": "アクセントカラー",
+  "Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.": "使わない機能をオフにすると、アプリから消えます。睡眠をオフにすると、そのアラームもオフになります。",
 };

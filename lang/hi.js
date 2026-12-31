@@ -194,4 +194,6 @@
   "Day": "दिन",
   "Night": "रात",
   "World map with day and night": "दिन और रात वाला विश्व मानचित्र",
+  "Accent Color": "एक्सेंट रंग",
+  "Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.": "जो इस्तेमाल नहीं करते उसे बंद करें और वह ऐप से हट जाएगा। नींद बंद करने पर उसका अलार्म भी बंद हो जाता है।",
 };

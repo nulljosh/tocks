@@ -194,4 +194,6 @@
   "Day": "نهار",
   "Night": "ليل",
   "World map with day and night": "خريطة العالم بالليل والنهار",
+  "Accent Color": "لون التمييز",
+  "Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.": "أوقف ما لا تستخدمه وسيختفي من التطبيق. إيقاف النوم يوقف منبهه أيضًا.",
 };

@@ -25,8 +25,12 @@ function toast(text, ms = 3000) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms);
 }
 
-// Tabs, remembered across visits.
+// Parts of the app that Settings can hide, as in the native app. Alarms always stay.
+const hides = (f) => store.get('hidden', []).includes(f);
+
+// Tabs, remembered across visits. A hidden one opens Alarms instead.
 function show(tab) {
+  if (hides(tab)) tab = 'alarms';
   document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== tab);
   document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   store.set('tab', tab);

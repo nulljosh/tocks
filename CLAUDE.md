@@ -14,6 +14,7 @@ iOS Clock on the web: world clocks, alarms, sleep, stopwatch, timers, nightstand
 - State is `localStorage` only, through `store` in `core.js`. No account, no server. Sync would need jaybulb-api, build it only if asked.
 - Deploy: `./deploy.sh` (Worker `clock`, assets from `.`, `.assetsignore` keeps scripts and brand out). A push deploys nothing.
 - Pure helpers live in `lib.js` (no DOM), tested by `node --test` in `test/`. `VERSION` lives there too.
+- The web app is flat like the iPhone app: `.group` runs edge to edge with no box. Settings can hide any feature in `FEATURES` (`app.js`): mark its elements `data-f` in `app.html` and check `hides()` in code. Any accent colour goes through `tint()` in `lib.js`.
 - Bump `CACHE` in `sw.js` to `tocks-<VERSION>` on every release or installed copies keep the old shell, and add any new shell file to `SHELL` there.
 - `GAPS.md` is the parity checklist against iOS Clock. Close a gap, tick it, test headless at 390px in light and dark.
 - `roadmap.md` runs v2 to v12 and grows from `GAPS.md`. One version per release: tick its lines, bump `CACHE`, deploy, tag `tocks-vN.0.0` in labs.

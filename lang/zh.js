@@ -194,4 +194,6 @@
   "Day": "白天",
   "Night": "夜晚",
   "World map with day and night": "显示昼夜的世界地图",
+  "Accent Color": "强调色",
+  "Turn off what you don’t use and it’s gone from the app. Turning off Sleep also turns off its alarm.": "关闭不用的功能，它就会从 App 中消失。关闭睡眠也会关闭它的闹钟。",
 };

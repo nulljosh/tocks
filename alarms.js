@@ -55,6 +55,7 @@ function openAlarm(i) {
   const a = alarms[i] || { time: `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`, days: [], label: '', sound: 'Radar', snooze: true, snoozeMin: 9 };
   $('alarmSheetTitle').textContent = tr(i < 0 ? 'Add Alarm' : 'Edit Alarm');
   $('aTime').value = a.time; aDays.set(a.days); $('aLabel').value = a.label; $('aSound').value = a.sound; $('aSnooze').checked = a.snooze; $('aSnoozeMin').value = a.snoozeMin || 9; $('aCheck').checked = !!a.check; $('aMission').checked = !!a.mission;
+  for (const [id, on] of [['aCheck', a.check], ['aMission', a.mission]]) $(id).closest('.row').hidden = hides('check') && !on;   // hidden, unless this alarm uses it
   $('alarmSkip').hidden = !(a.on && a.days.length);   // skipping only makes sense for a repeating alarm
   $('alarmDelete').hidden = i < 0;
   $('alarmSheet').returnValue = '';   // a dialog keeps the last returnValue; without this, Skip and Delete re-saved
