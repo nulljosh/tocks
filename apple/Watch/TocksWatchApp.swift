@@ -1,13 +1,17 @@
 import SwiftUI
 import UserNotifications
+import WatchConnectivity
 
-// Tocks on the wrist: world clocks, a stopwatch, timers and alarms. The watch keeps its own Store,
+// Tocks on the wrist: world clocks, a stopwatch, timers and alarms. The cities come from the iPhone; the rest is the watch's own Store,
 // and its alarms and timers ring as notifications (watchOS has no AlarmKit), scheduled by AlarmScheduler.
 
 @main
 struct TocksWatchApp: App {
     @State private var store = Store()
     @AppStorage("wpage") private var page = 0   // -wpage 1 on launch picks a page, for screenshots
+    private let ring = Ring()
+    private let phone = PhoneLink()
+    init() { UNUserNotificationCenter.current().delegate = ring }
     var body: some Scene {
         WindowGroup {
             TabView(selection: $page) {
@@ -19,8 +23,34 @@ struct TocksWatchApp: App {
             .tabViewStyle(.verticalPage)
             .environment(store)
             .tint(.tocks)
+            .task { phone.start(store) }
         }
     }
+}
+
+/// watchOS drops a notification while its app is in front, so a timer watched to zero stayed silent.
+final class Ring: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .sound] }
+}
+
+/// The iPhone's cities, as last sent.
+final class PhoneLink: NSObject, WCSessionDelegate {
+    private var store: Store?
+
+    func start(_ store: Store) {
+        guard WCSession.isSupported(), !Store.demo else { return }
+        self.store = store
+        WCSession.default.delegate = self
+        WCSession.default.activate()
+    }
+
+    private func take(_ context: [String: Any]) {
+        guard let data = context["zones"] as? Data, let zones = try? JSONDecoder.clock.decode([City].self, from: data) else { return }
+        DispatchQueue.main.async { if self.store?.zones != zones { self.store?.zones = zones } }
+    }
+
+    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) { take(session.receivedApplicationContext) }
+    func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { take(context) }
 }
 
 struct WatchWorld: View {

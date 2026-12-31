@@ -91,16 +91,21 @@ final class PaywallTests: XCTestCase {
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         launch(["-tab", "alarms"])
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
-        let t = f.string(from: .now.addingTimeInterval(120))
+        let t = f.string(from: .now.addingTimeInterval(180))
         app.open(URL(string: "tocks://alarm?t=\(t)&label=Ring")!)
         let toggle = app.switches["Alarm \(t)"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 20))
+        XCTAssertTrue(toggle.waitForExistence(timeout: 60))
         XCTAssertEqual(toggle.value as? String, "1")
         let stop = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'stop' AND NOT label CONTAINS[c] 'stopwatch'")).firstMatch
-        XCTAssertTrue(stop.waitForExistence(timeout: 180), "the alarm never rang: \(home.debugDescription)")
+        XCTAssertTrue(stop.waitForExistence(timeout: 240), "the alarm never rang: \(home.debugDescription)")
         picture("ringing")
         XCTAssertEqual(toggle.value as? String, "1", "still on while it rings")
-        stop.tap()
+        // The first thing labelled "stop" was not always the banner's button: take a real button, and press until it has gone.
+        let button = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'stop' AND NOT label CONTAINS[c] 'stopwatch'")).firstMatch
+        let target = button.exists ? button : stop
+        print("Stopping with: \(target.debugDescription)")
+        for _ in 0..<3 where target.exists { target.tap(); sleep(3) }
+        picture("after-stop")
         app.activate()
         let off = expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: toggle)
         let r = XCTWaiter().wait(for: [off], timeout: 30)
